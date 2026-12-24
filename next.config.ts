@@ -24,6 +24,13 @@ const nextConfig: NextConfig = {
           ? [{ key: "Strict-Transport-Security", value: "max-age=86400" }]
           : []),
       ],
+    }, {
+      // Override framing only for the same-origin A4 preview in memo details.
+      source: "/memos/:id/print",
+      headers: [
+        { key: "X-Frame-Options", value: "SAMEORIGIN" },
+        { key: "Content-Security-Policy", value: "frame-ancestors 'self'; object-src 'none'; base-uri 'self'" },
+      ],
     }];
   },
   cacheComponents: true,

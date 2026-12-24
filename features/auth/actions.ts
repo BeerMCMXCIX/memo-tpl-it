@@ -9,7 +9,7 @@ import { sessions, users } from "@/db/schema";
 import { recordAudit } from "@/features/audit-logs/record";
 import { verifyPassword } from "./password.mjs";
 import { allowAttempt } from "./rate-limit";
-import { createSession, currentTokenHash, publicFields, sessionUser, setSessionCookie } from "./session";
+import { createSession, currentTokenHash, publicFields, setSessionCookie } from "./session";
 import { loginSchema } from "./validation";
 
 export async function login(input: unknown): Promise<{ success: true } | { error: string }> {
@@ -37,11 +37,7 @@ export async function login(input: unknown): Promise<{ success: true } | { error
       const [fresh] = await tx.select().from(users).where(eq(users.id, account.id)).for("update");
       if (!fresh?.isActive || fresh.passwordHash !== account.passwordHash || fresh.username !== username)
         return null;
-      const value = await createSession(tx, fresh.id, previous);
-      await recordAudit(tx, fresh, {
-        action: "USER_LOGIN", entityType: "USER", entityId: String(fresh.id),
-      });
-      return value;
+      return createSession(tx, fresh.id, previous);
     });
     if (!token) return denied;
     await setSessionCookie(token);
@@ -54,19 +50,7 @@ export async function login(input: unknown): Promise<{ success: true } | { error
 
 export async function logout() {
   const hash = await currentTokenHash();
-  if (hash) {
-    const actor = await sessionUser(db, hash);
-    await db.delete(sessions).where(eq(sessions.tokenHash, hash));
-    if (actor) {
-      try {
-        await recordAudit(db, actor, {
-          action: "USER_LOGOUT", entityType: "USER", entityId: String(actor.id),
-        });
-      } catch (error) {
-        logFailure("auth.logout.audit", error);
-      }
-    }
-  }
+  if (hash) await db.delete(sessions).where(eq(sessions.tokenHash, hash));
   await setSessionCookie(null);
   redirect("/login");
 }

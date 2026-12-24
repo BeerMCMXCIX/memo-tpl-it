@@ -5,7 +5,6 @@ import { logFailure } from "@/lib/operations";
 import { eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { memoDocuments } from "@/db/schema";
-import { recordAudit } from "@/features/audit-logs/record";
 import { after } from "next/server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -65,7 +64,6 @@ export async function changeMemo(input: unknown): Promise<Result> {
   return result;
 }
 
-// Opening a preview is not a print request. Only the print button records this event.
 export async function requestMemoPrint(input: unknown): Promise<{ error: string | null }> {
   const parsed = reference.safeParse(input);
   if (!parsed.success) return { error: "ข้อมูลเอกสารไม่ถูกต้อง" };
@@ -81,10 +79,6 @@ export async function requestMemoPrint(input: unknown): Promise<{ error: string 
       }).from(memoDocuments).where(eq(memoDocuments.id, parsed.data.id)).for("share");
       if (!memo || !canPrintMemo(actor, memo) || memo.revision !== parsed.data.revision)
         return { error: "เอกสารเปลี่ยนแปลงหรือไม่มีสิทธิ์พิมพ์ กรุณาเปิดเอกสารใหม่" };
-      await recordAudit(tx, actor, {
-        action: "MEMO_PRINT_REQUESTED", entityType: "MEMO", entityId: parsed.data.id,
-        afterData: { revision: memo.revision, status: memo.status },
-      });
       return { error: null };
     });
   } catch (error) {

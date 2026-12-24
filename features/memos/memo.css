@@ -1,0 +1,501 @@
+/* Do not inherit the sidebar's Geist font in the editor and a different font
+   in the print layout: glyph widths affect wrapping and page boundaries. */
+.memo-body,
+.memo-sheet-header,
+.memo-signatures,
+.memo-sheet-number {
+  font-family: "Times New Roman", serif;
+  font-weight: 400;
+  letter-spacing: normal;
+  line-height: 1.5;
+}
+.memo-body,
+.memo-body.ProseMirror {
+  font-size: 16px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  white-space: break-spaces;
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0;
+}
+/* จำกัดเฉพาะ editor ไม่กระทบรูปแบบเอกสารและการพิมพ์ */
+.memo-editor-page {
+  box-sizing: border-box;
+  width: 210mm;
+  min-width: 210mm;
+  min-height: 297mm;
+  padding: 10mm;
+  margin: 0 auto;
+  background: white;
+  color: black;
+  box-shadow: 0 2px 12px #0f172a1a;
+}
+.memo-editor-frame {
+  box-sizing: border-box;
+  width: 190mm;
+  min-height: 277mm;
+  border: 1px solid black;
+  display: flex;
+  flex-direction: column;
+}
+.memo-editor-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+.memo-editable {
+  box-sizing: border-box;
+  min-height: 80mm;
+  flex: 1;
+  padding: 12px;
+}
+.memo-editor-signatures {
+  padding: 12px;
+  display: grid;
+  gap: 16px;
+}
+.memo-editor-signatures .memo-signatures {
+  margin-top: 0;
+}
+.memo-editable:focus {
+  box-shadow: inset 0 0 0 1px #99f6e4;
+}
+/* The live editor is one native multi-column flow, not separate editors per page. */
+.memo-live-pages {
+  position: relative;
+}
+.memo-live-viewport {
+  overflow: auto;
+  background: #f1f5f9;
+  color: black;
+  padding: 24px;
+}
+.memo-live-stage {
+  position: relative;
+  width: max-content;
+  margin: 0 auto;
+}
+.memo-live-sheets {
+  display: flex;
+  gap: 24px;
+  pointer-events: none;
+  user-select: none;
+}
+.memo-live-sheets > .memo-sheet {
+  margin: 0;
+}
+.memo-live-flow {
+  position: absolute;
+  top: 80mm;
+  left: calc(10mm + 13px);
+  width: calc(190mm - 26px);
+  height: 190mm;
+  column-count: 1;
+  column-gap: calc(20mm + 50px);
+  column-fill: auto;
+  overflow: visible;
+}
+.memo-live-editor {
+  display: contents;
+}
+.memo-live-editable {
+  display: flow-root;
+  min-height: 1.65em;
+  padding: 0;
+}
+.memo-body .tableWrapper {
+  overflow: visible;
+}
+.memo-body table {
+  width: 100% !important;
+  min-width: 0 !important;
+}
+.memo-body [data-resize-container] {
+  display: flex;
+  break-inside: avoid;
+  margin: 0.75em 0;
+  white-space: normal;
+}
+.memo-live-signature-measure {
+  position: absolute;
+  top: 0;
+  left: -100000px;
+  width: calc(190mm - 26px);
+  visibility: hidden;
+  pointer-events: none;
+}
+.memo-live-signature-measure .memo-signatures {
+  margin-top: 0;
+}
+.memo-body p {
+  margin: 0 0 0.65em;
+  min-height: 1em;
+}
+.memo-body h1 {
+  font-size: 1.6em;
+  font-weight: 700;
+}
+.memo-body h2 {
+  font-size: 1.4em;
+  font-weight: 700;
+}
+.memo-body h3 {
+  font-size: 1.2em;
+  font-weight: 700;
+}
+.memo-body ul {
+  list-style: disc;
+  padding-left: 1.8em;
+}
+.memo-body ol {
+  list-style: decimal;
+  padding-left: 1.8em;
+}
+.memo-body blockquote {
+  border-left: 3px solid #94a3b8;
+  padding-left: 1em;
+}
+/* ความสูงในหน้าที่แบ่งแล้วจะถูกจำกัดเพิ่มตามพื้นที่จริงใต้หัวเอกสาร */
+.memo-body img {
+  max-width: 100%;
+  max-height: 200mm;
+  height: auto;
+  object-fit: contain;
+  display: block;
+  margin: 0.75em 0;
+}
+.memo-body img[data-align="center"] {
+  margin-left: auto;
+  margin-right: auto;
+}
+.memo-body img[data-align="right"] {
+  margin-left: auto;
+}
+.memo-body table {
+  border-collapse: collapse;
+  width: 100%;
+  table-layout: fixed;
+  margin: 1em 0;
+}
+.memo-body th,
+.memo-body td {
+  border: 1px solid #64748b;
+  padding: 6px;
+  vertical-align: top;
+  position: relative;
+}
+.memo-body th {
+  background: #f1f5f9;
+  font-weight: 600;
+}
+.memo-body .selectedCell:after {
+  background: #14b8a633;
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.memo-body .column-resize-handle {
+  position: absolute;
+  right: -2px;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: #0d9488;
+}
+.memo-body .ProseMirror-selectednode {
+  outline: 2px solid #0d9488;
+}
+.memo-body [data-node="image"].ProseMirror-selectednode {
+  outline: none;
+}
+.memo-body [data-resize-container]:has(img[data-align="center"]) {
+  justify-content: center;
+}
+.memo-body [data-resize-container]:has(img[data-align="right"]) {
+  justify-content: flex-end;
+}
+.memo-body [data-resize-wrapper] {
+  position: relative;
+  display: block;
+  max-width: 100%;
+}
+.memo-body [data-resize-wrapper] img {
+  margin: 0;
+}
+.memo-body [data-node="image"] [data-resize-handle] {
+  display: none;
+}
+@media screen {
+  .memo-live-editable
+    [data-node="image"]:is(
+      .ProseMirror-selectednode,
+      [data-resize-state="true"]
+    )
+    > [data-resize-wrapper] {
+    outline: 2px solid #0d9488;
+  }
+  .memo-live-editable
+    [data-node="image"]:is(
+      .ProseMirror-selectednode,
+      [data-resize-state="true"]
+    )
+    [data-resize-handle] {
+    display: grid;
+  }
+  .memo-live-editable [data-resize-handle] {
+    place-items: center;
+    width: 16px;
+    height: 16px;
+    margin: -8px;
+    z-index: 1;
+    touch-action: none;
+    cursor: nwse-resize;
+  }
+  .memo-live-editable [data-resize-handle]::after {
+    content: "";
+    width: 10px;
+    height: 10px;
+    border: 2px solid #0d9488;
+    border-radius: 50%;
+    background: white;
+    pointer-events: none;
+  }
+  .memo-live-editable [data-resize-handle="top-right"],
+  .memo-live-editable [data-resize-handle="bottom-left"] {
+    cursor: nesw-resize;
+  }
+}
+.memo-body .resize-cursor {
+  cursor: col-resize;
+}
+.memo-paper {
+  background: white;
+  color: black;
+  padding: 10mm;
+  width: 210mm;
+  min-height: 297mm;
+  margin: 0 auto;
+}
+.memo-frame {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.memo-frame > thead > tr > td,
+.memo-frame > tbody > tr > td {
+  border: 1px solid black;
+  padding: 0;
+}
+.memo-header-image {
+  width: 100%;
+  height: auto;
+  display: block;
+  padding: 8px;
+}
+.memo-meta {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  font-size: 13px;
+}
+.memo-meta > div {
+  padding: 6px 8px;
+  border-top: 1px solid black;
+  overflow-wrap: anywhere;
+}
+.memo-meta > div:nth-child(even) {
+  border-left: 1px solid black;
+}
+/* ระยะใต้หัวเอกสารมาจาก .memo-head-gap (12px) รวมกับ padding บนนี้ */
+.memo-frame > thead > tr.memo-head-gap > td {
+  height: 12px;
+  border-top: 0;
+  border-bottom: 0;
+}
+.memo-frame > tbody > tr > td {
+  border-top: 0;
+}
+.memo-content {
+  padding: 8px 12px 20px;
+}
+/* ความสูงตั้งโดย MemoSignatureSpacer เพื่อดันลายเซ็นลงล่างสุดของหน้าสุดท้าย */
+.memo-signature-spacer {
+  height: 0;
+}
+.memo-signatures {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 28px;
+  break-inside: avoid;
+}
+.memo-requester {
+  grid-column: 1 / -1;
+  justify-self: end;
+  width: 58mm;
+  margin-right: 5mm;
+  font-size: 13px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.memo-requester:not(:last-child) {
+  margin-bottom: 16mm;
+}
+.memo-requester-line {
+  height: 10mm;
+  border-bottom: 1px dotted black;
+  margin-bottom: 2mm;
+}
+.memo-signature {
+  border: 1px solid black;
+  padding: 8px;
+  font-size: 11px;
+  min-height: 190px;
+  overflow-wrap: anywhere;
+}
+.memo-signature + .memo-signature {
+  border-left: 0;
+}
+.memo-page-frame {
+  display: none;
+}
+/* ใช้กฎ fragmentation เดียวกันทั้งหน้าจอและตอนพิมพ์ */
+.memo-body img,
+.memo-body tr,
+.memo-signatures {
+  break-inside: avoid;
+}
+.memo-body p {
+  orphans: 2;
+  widows: 2;
+}
+.memo-pages {
+  position: relative;
+  padding: 0 0 24px;
+}
+.memo-sheet-list {
+  display: grid;
+  gap: 24px;
+  overflow-x: auto;
+  padding: 4px;
+}
+.memo-sheet {
+  position: relative;
+  box-sizing: border-box;
+  height: 297mm;
+  min-height: 297mm;
+  flex-shrink: 0;
+  box-shadow: 0 2px 10px #0f172a26;
+}
+.memo-sheet-frame {
+  box-sizing: border-box;
+  width: 190mm;
+  height: 277mm;
+  border: 1px solid black;
+  display: flex;
+  flex-direction: column;
+}
+.memo-sheet-header {
+  flex: none;
+  border-bottom: 1px solid black;
+}
+.memo-sheet-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin: 12px;
+}
+.memo-column-window {
+  position: absolute;
+  inset: 0 0 auto;
+  overflow: hidden;
+}
+.memo-column-flow {
+  width: var(--memo-flow-width, calc(190mm - 26px));
+  height: var(--memo-flow-height, 200mm);
+  column-count: 1;
+  column-gap: 32px;
+  column-fill: auto;
+  overflow: visible;
+}
+.memo-column-flow > .memo-body {
+  display: flow-root;
+}
+.memo-column-flow img,
+.memo-live-flow img {
+  max-height: calc(var(--memo-flow-height, 200mm) - 32px);
+}
+.memo-flow-end {
+  height: 1px;
+  width: 1px;
+}
+.memo-page-signatures {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: grid;
+  gap: 16px;
+}
+.memo-page-signatures .memo-signatures {
+  margin-top: 0;
+}
+.memo-sheet-number {
+  position: absolute;
+  bottom: 4mm;
+  right: 10mm;
+  font-size: 10px;
+}
+/* Keep the source accessible once; the visual column slices repeat the same DOM. */
+.memo-measure-source {
+  position: absolute;
+  left: -100000px;
+  top: 0;
+  width: 190mm;
+  opacity: 0;
+  pointer-events: none;
+}
+.memo-signature-measure {
+  position: static;
+  width: calc(190mm - 26px);
+}
+@media print {
+  @page memo {
+    size: A4;
+    margin: 0;
+  }
+  body:has(.memo-pages) {
+    page: memo;
+    margin: 0;
+  }
+  html:has(.memo-pages),
+  body:has(.memo-pages),
+  body:has(.memo-pages) div:has(.memo-pages) {
+    min-height: 0;
+    height: auto;
+  }
+  body:has(.memo-pages) > :not(:has(.memo-pages)) {
+    display: none !important;
+  }
+  .memo-pages {
+    padding: 0;
+  }
+  .memo-measure-source {
+    display: none;
+  }
+  .memo-sheet-list {
+    display: block;
+    overflow: visible;
+    padding: 0;
+  }
+  .memo-sheet {
+    page: memo;
+    margin: 0;
+    box-shadow: none;
+    break-inside: avoid;
+    break-after: page;
+    print-color-adjust: exact;
+  }
+  .memo-sheet:last-child {
+    break-after: auto;
+  }
+}

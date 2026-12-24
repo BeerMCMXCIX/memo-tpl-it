@@ -1,0 +1,13 @@
+/* Radix locks body scrolling while the preview is open. Keep A4 sheets in normal print flow. */
+@media print {
+  body:has(.memo-draft-preview) {
+    display: block !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  .memo-draft-preview {
+    position: static !important;
+    overflow: visible !important;
+  }
+}

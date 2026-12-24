@@ -5,7 +5,7 @@ import type { Search } from "../queries";
 
 type Props = { drafts?: boolean; searchParams: Promise<Search> };
 
-async function LegacyRedirect({ drafts, searchParams }: Props) {
+async function LegacyRedirect({ drafts, searchParams }: Props): Promise<never> {
   const params = await searchParams;
   const query = new URLSearchParams();
   if (drafts) query.set("status", "DRAFT");

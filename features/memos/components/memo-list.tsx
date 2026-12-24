@@ -16,6 +16,10 @@ const path = "/memos";
 const tabs = { all: "ทั้งหมด", ...statusLabels };
 const keys = ["all", "DRAFT", "ISSUED", "CANCELLED"] as const;
 const number = new Intl.NumberFormat("th-TH");
+const monthNames = [
+  "มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน",
+  "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม",
+];
 type Props = { searchParams: Promise<Search> };
 
 function href(query: URLSearchParams) {
@@ -93,7 +97,7 @@ async function Results({ searchParams }: Props) {
         <label className="grid min-w-0 content-start gap-1">เดือน
           <select name="month" defaultValue={filters.month ?? ""} className={selectClass}>
             <option value="">ทุกเดือน</option>
-            {Array.from({ length: 12 }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}
+            {monthNames.map((name, i) => <option key={name} value={i + 1}>{name}</option>)}
           </select>
         </label>
         <label className="grid min-w-0 content-start gap-1">ปี พ.ศ.

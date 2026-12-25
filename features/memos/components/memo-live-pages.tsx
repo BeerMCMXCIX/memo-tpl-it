@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { EditorContent, type Editor } from "@tiptap/react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { memoFontClasses } from "../fonts";
 import { placeMemoSignatures, type MemoPageLayout } from "../page-layout";
 import type { MemoSignature } from "../types";
 import { MemoPaperHeader, renderMemoSignatureRows } from "./memo-paper-parts";
@@ -14,6 +15,7 @@ const PAGE_GAP = 24;
 // Native CSS fragmentation moves content across columns without transactions,
 // artificial paragraphs, cloned editors or DOM replacement during composition.
 export function MemoLivePages({
+  modern,
   editor,
   subject,
   recipient,
@@ -21,6 +23,7 @@ export function MemoLivePages({
   signatures,
   disabled,
 }: {
+  modern: boolean;
   editor: Editor;
   subject: string;
   recipient: string;
@@ -179,12 +182,14 @@ export function MemoLivePages({
     editorDom.addEventListener("load", schedule, true);
     header.addEventListener("load", schedule, true);
     watchImages();
+    document.fonts.addEventListener("loadingdone", schedule);
     void document.fonts.ready.then(() => {
       if (!disposed) schedule();
     });
     return () => {
       disposed = true;
       cancelAnimationFrame(scheduled);
+      document.fonts.removeEventListener("loadingdone", schedule);
       observer.disconnect();
       editor.off("update", watchImages);
       editor.off("selectionUpdate", onEdit);
@@ -205,7 +210,7 @@ export function MemoLivePages({
 
   const rows = renderMemoSignatureRows(signatures, preparedByName);
   return (
-    <div className="memo-live-pages">
+    <div className={`memo-live-pages ${memoFontClasses}`} data-memo-layout={modern ? "2" : undefined}>
       <div className="flex flex-wrap items-center justify-between gap-3 border-b bg-slate-50 px-4 py-2 text-xs text-slate-600">
         <span>
           A4 · แบ่งหน้าอัตโนมัติขณะพิมพ์ · เลื่อนแนวนอนเพื่อดูหน้าถัดไป

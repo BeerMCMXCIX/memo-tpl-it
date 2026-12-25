@@ -11,6 +11,7 @@ import { Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CancelMemoDialog } from "./cancel-memo-dialog";
+import { newMemoContent } from "../format";
 import { MemoEditor } from "./memo-editor";
 import { MemoSigners } from "./memo-signers";
 import { MemoDocument } from "./memo-document";
@@ -38,11 +39,12 @@ export function MemoForm({ signers, preparedByName, onFinished, initial }: Props
   const router = useRouter();
   const id = useRef(initial?.id ?? "");
   const [data, setData] = useState<Draft>(() => initial ? {
-    subject: initial.subject, recipient: initial.recipient, content: initial.content,
+    subject: initial.subject, recipient: initial.recipient,
+    content: initial.revision === 0 ? newMemoContent(initial.content) : initial.content,
     signatures: initial.signatures.map((item, index) => ({ ...item, id: String(index) })),
   } : {
     subject: "", recipient: "", signatures: [],
-    content: { type: "doc", content: [{ type: "paragraph" }] },
+    content: newMemoContent(),
   });
   const [pending, startTransition] = useTransition();
   const [uploading, setUploading] = useState(false);

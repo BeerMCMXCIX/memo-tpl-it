@@ -188,6 +188,59 @@
   background: #f1f5f9;
   font-weight: 600;
 }
+/* Version 2 is opt-in. Old memos keep their original font and row metrics. */
+[data-memo-layout="2"] :is(.memo-body, .memo-sheet-header, .memo-signatures, .memo-sheet-number) {
+  font-family: var(--memo-sarabun), sans-serif;
+}
+[data-memo-layout="2"] .memo-body :is(th, td),
+.memo-body tr[data-row-height] > :is(th, td) {
+  padding: 2px 6px;
+  line-height: 1.4;
+}
+[data-memo-layout="2"] .memo-body :is(th, td) > p:last-child,
+.memo-body tr[data-row-height] > :is(th, td) > p:last-child {
+  margin-bottom: 0;
+}
+[data-memo-layout="2"] .memo-body th,
+.memo-body tr[data-row-height] > th {
+  background: transparent;
+}
+.memo-row-guide {
+  display: none;
+}
+@media screen {
+  .memo-live-editable :is(th, td)::before {
+    content: "";
+    position: absolute;
+    bottom: -1px;
+    left: 6px;
+    right: 6px;
+    height: 6px;
+    z-index: 1;
+    cursor: row-resize;
+    touch-action: none;
+  }
+  .memo-row-guide {
+    display: block;
+    pointer-events: none;
+    position: fixed;
+    z-index: 80;
+    height: 2px;
+    background: #0d9488;
+  }
+  .memo-row-guide::after {
+    content: attr(data-height);
+    position: absolute;
+    right: 0;
+    bottom: 3px;
+    border-radius: 4px;
+    padding: 2px 6px;
+    color: white;
+    background: #0f766e;
+    font-size: 12px;
+  }
+}
+
 .memo-body .selectedCell:after {
   background: #14b8a633;
   content: "";

@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import { type MemoContent, type MemoSignature } from "../types";
+import { defaultMemoFont, fontStyle } from "../format";
 import { MemoPages } from "./memo-pages";
 import { MemoPaperHeader, renderMemoSignatureRows } from "./memo-paper-parts";
 import "../memo.css";
@@ -24,7 +25,11 @@ function ContentNode({ node }: { node: MemoContent }): ReactNode {
         if (mark.type === "underline") text = <u>{text}</u>;
         if (mark.type === "strike") text = <s>{text}</s>;
         if (mark.type === "textStyle")
-          text = <span style={{ fontSize: mark.attrs?.fontSize }}>{text}</span>;
+          text = (
+            <span style={{ fontSize: mark.attrs?.fontSize, fontFamily: fontStyle(mark.attrs?.fontFamily) }}>
+              {text}
+            </span>
+          );
       }
       return text;
     }
@@ -104,7 +109,7 @@ function ContentNode({ node }: { node: MemoContent }): ReactNode {
       );
     }
     case "tableRow":
-      return <tr>{children}</tr>;
+      return <tr style={{ height: attrs.rowHeight ?? undefined }} data-row-height={attrs.rowHeight ?? undefined}>{children}</tr>;
     case "tableCell":
     case "tableHeader": {
       const Cell = node.type === "tableHeader" ? "th" : "td";
@@ -112,7 +117,7 @@ function ContentNode({ node }: { node: MemoContent }): ReactNode {
         <Cell
           colSpan={attrs.colspan}
           rowSpan={attrs.rowspan}
-          style={{ textAlign: attrs.align }}
+          style={{ textAlign: attrs.align, verticalAlign: attrs.verticalAlign ?? undefined }}
         >
           {children}
         </Cell>
@@ -140,6 +145,7 @@ export function MemoDocument({
   const signatures = renderMemoSignatureRows(memo.signatures, memo.preparedByName);
   return (
     <MemoPages
+      modern={defaultMemoFont(memo.content) === "Sarabun"}
       header={header}
       content={<ContentNode node={memo.content} />}
       signatures={signatures}

@@ -22,6 +22,7 @@ import {
   Undo2,
   RemoveFormatting,
 } from "lucide-react";
+import { MEMO_FONTS, type MemoFont } from "../format";
 import { FONT_SIZES } from "../types";
 
 function Tool({
@@ -83,11 +84,13 @@ function Group({ label, children }: { label: string; children: ReactNode }) {
 }
 
 export function MemoToolbar({
+  defaultFont,
   editor,
   uploading,
   onImage,
   onMoveImage,
 }: {
+  defaultFont: MemoFont;
   editor: Editor;
   uploading: boolean;
   onImage: () => void;
@@ -103,6 +106,9 @@ export function MemoToolbar({
       ordered: current.isActive("orderedList"),
       image: current.isActive("image"),
       table: current.isActive("table"),
+      font: String(current.getAttributes("textStyle").fontFamily ?? defaultFont),
+      vertical: String(current.getAttributes("tableHeader").verticalAlign ??
+        current.getAttributes("tableCell").verticalAlign ?? "top"),
       fontSize: String(current.getAttributes("textStyle").fontSize ?? "16px"),
       align: String(
         current.isActive("image")
@@ -142,6 +148,16 @@ export function MemoToolbar({
             </Tool>
           </Group>
           <Group label="ตัวอักษร">
+            <select
+              aria-label="แบบอักษร"
+              className="h-9 max-w-40 rounded-md border border-slate-200 bg-white px-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
+              value={state.font}
+              onChange={(event) =>
+                editor.chain().focus().setMark("textStyle", { fontFamily: event.target.value }).run()
+              }
+            >
+              {MEMO_FONTS.map((name) => <option key={name} value={name}>{name}</option>)}
+            </select>
             <select
               aria-label="ขนาดตัวอักษร"
               className="mr-1 h-9 rounded-md border border-slate-200 bg-white px-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
@@ -291,6 +307,17 @@ export function MemoToolbar({
             >
               แยกเซลล์
             </Tool>
+            <span className="ml-1 border-l border-teal-200 pl-3 text-xs text-teal-800">แนวตั้ง</span>
+            {([["top", "ชิดบน"], ["middle", "กึ่งกลาง"], ["bottom", "ชิดล่าง"]] as const).map(([value, label]) => (
+              <Tool key={value} label={`จัดแนวตั้ง ${label}`} active={state.vertical === value}
+                onClick={() => editor.chain().focus().setCellAttribute("verticalAlign", value).run()}>
+                {label}
+              </Tool>
+            ))}
+            <Tool label="คืนความสูงแถวตามเนื้อหา"
+              onClick={() => editor.chain().focus().updateAttributes("tableRow", { rowHeight: null }).run()}>
+              สูงอัตโนมัติ
+            </Tool>
             <Tool
               label="ลบตาราง"
               onClick={() => editor.chain().focus().deleteTable().run()}
@@ -298,6 +325,7 @@ export function MemoToolbar({
               <Trash2 />
               ลบตาราง
             </Tool>
+            <span className="px-2 text-xs text-slate-600">ลากขอบล่างของเซลล์เพื่อปรับความสูงแถว</span>
           </div>
         )}
         {state.image && (

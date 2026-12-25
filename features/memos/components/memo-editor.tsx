@@ -14,6 +14,8 @@ import { Plugin } from "@tiptap/pm/state";
 import type { Node as EditorNode } from "@tiptap/pm/model";
 import { IMAGE_LIMIT_MESSAGE, MAX_MEMO_IMAGES, type MemoSignature } from "../types";
 import { useMemoImageUpload } from "../upload";
+import { MemoFormatting } from "../editor-format";
+import { defaultMemoFont } from "../format";
 import "../memo.css";
 
 function countImages(doc: EditorNode) {
@@ -86,6 +88,7 @@ export function MemoEditor({
       }),
       TextStyle,
       FontSize,
+      MemoFormatting,
       TextAlign.configure({ types: ["heading", "paragraph"] }),
       MemoImage.configure({
         resize: {
@@ -182,6 +185,7 @@ export function MemoEditor({
     >
       <legend className="sr-only">เครื่องมือเขียนเนื้อหา</legend>
       <MemoToolbar
+        defaultFont={defaultMemoFont(content)}
         editor={editor}
         uploading={isUploading}
         onImage={() => input.current?.click()}
@@ -200,6 +204,7 @@ export function MemoEditor({
         }}
       />
       <MemoLivePages
+        modern={defaultMemoFont(content) === "Sarabun"}
         editor={editor}
         subject={subject}
         recipient={recipient}

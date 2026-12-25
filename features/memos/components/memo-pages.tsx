@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from "react";
 
+import { memoFontClasses } from "../fonts";
 import { placeMemoSignatures, type MemoPageLayout } from "../page-layout";
 
 // ระยะห่างระหว่างคอลัมน์ (ต้องตรงกับ column-gap ใน memo.css)
@@ -21,10 +22,12 @@ type Layout = { width: number; height: number; pages: MemoPageLayout[] };
  * The off-screen source provides one complete, non-duplicated accessible document.
  */
 export function MemoPages({
+  modern,
   header,
   content,
   signatures,
 }: {
+  modern: boolean;
   header: ReactNode;
   content: ReactNode;
   signatures: ReactNode[];
@@ -42,6 +45,8 @@ export function MemoPages({
       setLayout(null);
       setError("");
       try {
+        // Resolve styles in the offscreen source before waiting for lazy web fonts.
+        element!.getBoundingClientRect();
         await document.fonts.ready;
         await Promise.all(
           Array.from(element!.querySelectorAll("img")).map((image) =>
@@ -122,7 +127,7 @@ export function MemoPages({
     return () => {
       cancelled = true;
     };
-  }, [header, content, signatures]);
+  }, [modern, header, content, signatures]);
 
   const flowContent = (
     <>
@@ -139,7 +144,8 @@ export function MemoPages({
 
   return (
     <div
-      className="memo-pages"
+      className={`memo-pages ${memoFontClasses}`}
+      data-memo-layout={modern ? "2" : undefined}
       data-memo-ready={layout ? "true" : "false"}
       data-memo-error={error ? "true" : "false"}
     >

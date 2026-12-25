@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { MAX_ROW_HEIGHT, MEMO_FONTS, MIN_ROW_HEIGHT, VERTICAL_ALIGNMENTS } from "./format";
 import type { MemoContent } from "./types";
 import { FONT_SIZES, IMAGE_LIMIT_MESSAGE, MAX_MEMO_IMAGES, MAX_MEMO_SIGNERS } from "./types";
 
@@ -29,6 +30,9 @@ const markTypes = new Set([
 ]);
 const attrsSchema = z
   .object({
+    memoLayout: z.literal(2).nullable().optional(),
+    rowHeight: z.number().int().min(MIN_ROW_HEIGHT).max(MAX_ROW_HEIGHT).nullable().optional(),
+    verticalAlign: z.enum(VERTICAL_ALIGNMENTS).nullable().optional(),
     textAlign: z
       .enum(["left", "center", "right", "justify"])
       .nullable()
@@ -57,6 +61,7 @@ const markSchema = z
     type: z.string().refine((value) => markTypes.has(value)),
     attrs: z
       .object({
+        fontFamily: z.enum(MEMO_FONTS).nullable().optional(),
         fontSize: z
           .string()
           .refine((value) => FONT_SIZES.includes(value))
@@ -115,6 +120,11 @@ export function memoContentIssue(value: unknown): string | null {
       const attrs = attrsSchema.safeParse(n.attrs);
       if (!attrs.success)
         return `${label}มีการตั้งค่าที่ไม่รองรับ${issuePath(attrs.error)}`;
+      const { memoLayout, rowHeight, verticalAlign } = attrs.data;
+      if (memoLayout != null && n.type !== "doc") return "รุ่นเอกสารไม่ถูกต้อง";
+      if (rowHeight != null && n.type !== "tableRow") return "ตำแหน่งความสูงแถวไม่ถูกต้อง";
+      if (verticalAlign != null && n.type !== "tableCell" && n.type !== "tableHeader")
+        return "ตำแหน่งการจัดแนวตั้งไม่ถูกต้อง";
     }
     if (n.marks !== undefined) {
       const marks = z.array(markSchema).max(5).safeParse(n.marks);

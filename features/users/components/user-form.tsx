@@ -10,6 +10,7 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import type { z } from "zod";
+import { passwordMin, passwordMax, passwordRange } from "@/lib/password-policy.mjs";
 import { Input } from "@/components/ui/input";
 import type { PublicUser } from "@/db/schema";
 import { saveUser } from "../actions";
@@ -81,8 +82,8 @@ export function UserForm({ user, self = false }: Props) {
             <Input name="username" defaultValue={user?.username} autoCapitalize="none" required maxLength={50} />
           </label>
           {!user && (
-            <label className="grid gap-2">รหัสผ่าน (12–128 ตัวอักษร ห้ามใช้อักษรไทย)
-              <Input name="password" type="password" autoComplete="new-password" required minLength={12} maxLength={128} />
+            <label className="grid gap-2">รหัสผ่าน ({passwordRange} ตัวอักษร ห้ามใช้อักษรไทย)
+              <Input name="password" type="password" autoComplete="new-password" required minLength={passwordMin} maxLength={passwordMax} />
             </label>
           )}
           <label className="grid gap-2">สิทธิ์การใช้งาน

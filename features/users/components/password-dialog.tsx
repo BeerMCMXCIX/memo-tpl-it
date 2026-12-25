@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { Dialog } from "radix-ui";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { passwordMin, passwordMax, passwordRange } from "@/lib/password-policy.mjs";
 import { Input } from "@/components/ui/input";
 import type { PublicUser } from "@/db/schema";
 import { changePassword } from "../actions";
@@ -58,11 +59,11 @@ export function PasswordDialog({ open, onOpenChange, target, self }: Props) {
             <label className="grid gap-2">รหัสผ่านปัจจุบันของคุณ
               <Input type="password" name="currentPassword" autoComplete="current-password" required maxLength={128} />
             </label>
-            <label className="grid gap-2">รหัสผ่านใหม่ (12–128 ตัวอักษร ห้ามใช้อักษรไทย)
-              <Input type="password" name="newPassword" autoComplete="new-password" minLength={12} maxLength={128} required />
+            <label className="grid gap-2">รหัสผ่านใหม่ ({passwordRange} ตัวอักษร ห้ามใช้อักษรไทย)
+              <Input type="password" name="newPassword" autoComplete="new-password" minLength={passwordMin} maxLength={passwordMax} required />
             </label>
             <label className="grid gap-2">ยืนยันรหัสผ่านใหม่
-              <Input type="password" name="confirmPassword" autoComplete="new-password" maxLength={128} required />
+              <Input type="password" name="confirmPassword" autoComplete="new-password" minLength={passwordMin} maxLength={passwordMax} required />
             </label>
             {error && <p role="alert" className="text-destructive">{error}</p>}
             <div className="flex justify-end gap-2">

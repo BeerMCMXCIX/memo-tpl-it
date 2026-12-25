@@ -1,9 +1,13 @@
+import { passwordMin, passwordMax, passwordRange } from "@/lib/password-policy.mjs";
 import { z } from "zod";
 import { noThaiMessage, noThaiPattern } from "@/lib/password-input";
 
 const id = z.int32().positive();
 const password = z.string().max(128).regex(noThaiPattern, noThaiMessage);
-const newPassword = password.min(12, "รหัสผ่านต้องมีอย่างน้อย 12 ตัวอักษร")
+const lengthMessage = `กรุณากรอกรหัสผ่าน ${passwordRange} ตัวอักษร`;
+const newPassword = password
+  .min(passwordMin, lengthMessage)
+  .max(passwordMax, lengthMessage)
   .refine((value) => value.trim().length > 0, "กรุณากรอกรหัสผ่าน");
 
 export const userSchema = z.object({
@@ -15,7 +19,7 @@ export const userSchema = z.object({
   password: password,
 }).superRefine((fields, ctx) => {
   if (fields.id === null && !newPassword.safeParse(fields.password).success)
-    ctx.addIssue({ code: "custom", path: ["password"], message: "กรุณากรอกรหัสผ่าน 12–128 ตัวอักษร" });
+    ctx.addIssue({ code: "custom", path: ["password"], message: lengthMessage });
   if (fields.id !== null && fields.password)
     ctx.addIssue({ code: "custom", path: ["password"], message: "ใช้เมนูเปลี่ยนรหัสผ่าน" });
 });
@@ -24,7 +28,7 @@ export const passwordSchema = z.object({
   targetId: id,
   currentPassword: password.min(1, "กรุณายืนยันรหัสผ่านของคุณ"),
   newPassword,
-  confirmPassword: z.string().max(128),
+  confirmPassword: newPassword,
 }).refine((v) => v.newPassword === v.confirmPassword, {
   message: "รหัสผ่านใหม่ไม่ตรงกัน", path: ["confirmPassword"],
 });

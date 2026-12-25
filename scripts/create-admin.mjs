@@ -1,3 +1,4 @@
+import { passwordMin, passwordMax, passwordRange } from "../lib/password-policy.mjs";
 import env from "@next/env";
 import pg from "pg";
 import { createInterface } from "node:readline/promises";
@@ -30,7 +31,7 @@ async function main() {
   try {
     username = (await prompt.question("Username: ")).trim();
     fullName = (await prompt.question("Full name: ")).trim();
-    process.stdout.write("Password (12–128 characters, hidden): ");
+    process.stdout.write(`Password (${passwordRange} characters, hidden): `);
     muted = true;
     password = await prompt.question("");
     process.stdout.write("\nConfirm password (hidden): ");
@@ -46,11 +47,11 @@ async function main() {
   }
   if (
     !password?.trim() ||
-    password.length < 12 ||
-    password.length > 128 ||
+    password.length < passwordMin ||
+    password.length > passwordMax ||
     password !== confirmation
   ) {
-    throw new Error("รหัสผ่านต้องยาว 12–128 ตัวอักษร และตรงกับช่องยืนยัน");
+    throw new Error(`รหัสผ่านต้องยาว ${passwordRange} ตัวอักษร และตรงกับช่องยืนยัน`);
   }
 
   if (/[\u0E00-\u0E7F]/u.test(password))

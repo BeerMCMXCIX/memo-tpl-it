@@ -7,7 +7,7 @@ Schema อยู่ใน [db/schema/index.ts](../db/schema/index.ts) มี 9 �
 1. ทำตาม [คู่มือติดตั้ง](setup.md) ก่อน ตรวจว่า DATABASE_URL ชี้ไปยัง PostgreSQL ของ Supabase Project ใหม่ที่ว่างและสิทธิ์รองรับ DDL
 2. อ่าน [0000_initial_memo.sql](../db/migrations/0000_initial_memo.sql) พร้อม Metadata ใน `db/migrations/meta` มี Migration ตั้งต้นแล้วจึงข้ามการ generate
 3. ผู้ดูแลรัน `npm.cmd run db:migrate` จากโฟลเดอร์ memo-tp เมื่อปลายทางถูกต้อง หากมี Schema อยู่แล้วให้เทียบประวัติก่อนดำเนินการ ห้ามใช้ initial migration ทับฐานเดิม
-4. รัน `npm.cmd run admin:create` ใน Terminal แบบ interactive กรอก Username 1–50 ตัวอักษร ชื่อ 1–100 ตัวอักษร และรหัสผ่าน 12–128 ตัวอักษรที่ไม่มีอักขระไทย 2 ครั้ง รหัสผ่านจะไม่แสดงบนจอ
+4. รัน `npm.cmd run admin:create` ใน Terminal แบบ interactive กรอก Username 1–50 ตัวอักษร ชื่อ 1–100 ตัวอักษร และรหัสผ่าน 8–20 ตัวอักษรที่ไม่มีอักขระไทย 2 ครั้ง รหัสผ่านจะไม่แสดงบนจอ
 
 สคริปต์ตรวจตารางเฉพาะของระบบเพื่อช่วยลดโอกาสใช้ฐานผิด แต่ไม่ยืนยันตัวตนของโครงการ ต้องตรวจ Project ด้วยตนเองก่อน Migration และก่อนสร้างบัญชี สคริปต์ใช้ transaction advisory lock สำหรับการรันพร้อมกัน ตรวจ ADMIN รวมบัญชีปิดใช้งาน และบันทึก USER_CREATED ใน Transaction เดียวกัน หากมี ADMIN แล้วจะไม่เปลี่ยนบัญชีเดิม
 

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { statusLabels } from "@/features/memos/types";
-import { actionLabels, entityLabels, fieldLabels } from "../constants";
+import { actionLabels, displayActionLabels, entityLabels, fieldLabels } from "../constants";
 import { listAuditLogs, type AuditParams } from "../queries";
 
 const dateTime = new Intl.DateTimeFormat("th-TH", {
@@ -102,7 +102,7 @@ export async function AuditLogList({ searchParams }: { searchParams: Promise<Aud
                     <time dateTime={row.time.toISOString()} className="text-muted-foreground">{dateTime.format(row.time)}</time>
                     <span className="min-w-0">
                       <span className={row.action === "USER_LOGIN_FAILED" ? "font-medium text-red-700" : "font-medium text-teal-700"}>
-                        {actionLabels[row.action] ?? row.action}
+                        {displayActionLabels[row.action] ?? row.action}
                       </span>
                       <span className="mt-1 block truncate text-muted-foreground">
                         {summary(row.after) || summary(row.before) || `${entityLabels[row.entity] ?? row.entity} · ${row.target}`}

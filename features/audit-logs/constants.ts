@@ -1,7 +1,5 @@
 export const actionLabels: Record<string, string> = {
-  USER_LOGIN: "เข้าสู่ระบบ",
   USER_LOGIN_FAILED: "เข้าสู่ระบบไม่สำเร็จ",
-  USER_LOGOUT: "ออกจากระบบ",
   USER_CREATED: "สร้างบัญชี",
   USER_UPDATED: "แก้ไขบัญชี",
   USER_DISABLED: "ปิดบัญชี",
@@ -12,10 +10,17 @@ export const actionLabels: Record<string, string> = {
   MEMO_ISSUED: "ออกเอกสาร",
   MEMO_CANCELLED: "ยกเลิกเอกสาร",
   MEMO_DELETED: "ลบเอกสาร",
-  MEMO_PRINT_REQUESTED: "ขอพิมพ์เอกสาร",
   SIGNER_CREATED: "เพิ่มผู้ลงนาม",
   SIGNER_UPDATED: "แก้ไขผู้ลงนาม",
   SIGNER_DISABLED: "ปิดใช้งานผู้ลงนาม",
+};
+
+// Keep labels for existing records without offering retired actions as filters.
+export const displayActionLabels: Record<string, string> = {
+  ...actionLabels,
+  USER_LOGIN: "เข้าสู่ระบบ",
+  USER_LOGOUT: "ออกจากระบบ",
+  MEMO_PRINT_REQUESTED: "ขอพิมพ์เอกสาร",
 };
 
 export const entityLabels: Record<string, string> = {

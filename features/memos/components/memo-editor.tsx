@@ -14,6 +14,7 @@ import { Plugin } from "@tiptap/pm/state";
 import type { Node as EditorNode } from "@tiptap/pm/model";
 import { IMAGE_LIMIT_MESSAGE, MAX_MEMO_IMAGES, type MemoSignature } from "../types";
 import { useMemoImageUpload } from "../upload";
+import { MemoTableView } from "../memo-table-view";
 import { MemoFormatting } from "../editor-format";
 import { defaultMemoFont } from "../format";
 import "../memo.css";
@@ -98,7 +99,7 @@ export function MemoEditor({
           minHeight: 50,
         },
       }),
-      TableKit.configure({ table: { resizable: true } }),
+      TableKit.configure({ table: { resizable: false, View: MemoTableView } }),
     ],
     content,
     editorProps: {

@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { type MemoContent, type MemoSignature } from "../types";
 import { defaultMemoFont, fontStyle } from "../format";
+import { columnPercent, fitColumns } from "../table-widths";
 import { MemoPages } from "./memo-pages";
 import { MemoPaperHeader, renderMemoSignatureRows } from "./memo-paper-parts";
 import "../memo.css";
@@ -78,7 +79,7 @@ function ContentNode({ node }: { node: MemoContent }): ReactNode {
         </div>
       );
     case "table": {
-      // Tiptap's resizable table uses a colgroup based on the first row.
+      // Use the same column boundaries as the editor, including merged headers.
       const columns =
         node.content?.[0]?.content?.flatMap((cell) => {
           const span = cell.attrs?.colspan ?? 1;
@@ -92,15 +93,8 @@ function ContentNode({ node }: { node: MemoContent }): ReactNode {
         <div className="tableWrapper">
           <table>
             <colgroup>
-              {columns.map((width, index) => (
-                <col
-                  key={index}
-                  style={
-                    width > 0
-                      ? { width: Math.max(25, width) }
-                      : { minWidth: 25 }
-                  }
-                />
+              {fitColumns(columns).map((width, index) => (
+                <col key={index} style={{ width: columnPercent(width) }} />
               ))}
             </colgroup>
             <tbody>{children}</tbody>

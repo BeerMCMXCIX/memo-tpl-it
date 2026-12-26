@@ -4,7 +4,13 @@ import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { AppHeader } from "./app-header";
 import { AppSidebar } from "./app-sidebar";
 
-export function AppShell({ user, children }: { user: PublicUser; children: ReactNode }) {
+export function AppShell({
+  user,
+  children,
+}: {
+  user: PublicUser;
+  children: ReactNode;
+}) {
   return (
     <SidebarProvider>
       <a
@@ -16,7 +22,11 @@ export function AppShell({ user, children }: { user: PublicUser; children: React
       <AppSidebar user={user} />
       <SidebarInset>
         <AppHeader user={user} />
-        <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 p-5 outline-none sm:p-8">
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="min-w-0 flex-1 p-5 outline-none sm:p-8"
+        >
           {children}
         </main>
       </SidebarInset>

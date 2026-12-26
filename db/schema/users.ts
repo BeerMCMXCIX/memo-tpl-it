@@ -1,5 +1,13 @@
 import { sql } from "drizzle-orm";
-import { boolean, check, pgTable, serial, text, timestamp, varchar } from "drizzle-orm/pg-core";
+import {
+  boolean,
+  check,
+  pgTable,
+  serial,
+  text,
+  timestamp,
+  varchar,
+} from "drizzle-orm/pg-core";
 import { userRole } from "./enums";
 
 export const users = pgTable(
@@ -11,11 +19,18 @@ export const users = pgTable(
     passwordHash: text("password_hash").notNull(),
     role: userRole("role").notNull(),
     isActive: boolean("is_active").default(true).notNull(),
-    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
-    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
   },
   (t) => [
-    check("users_name_check", sql`btrim(${t.username}) <> '' AND btrim(${t.fullName}) <> ''`),
+    check(
+      "users_name_check",
+      sql`btrim(${t.username}) <> '' AND btrim(${t.fullName}) <> ''`,
+    ),
   ],
 ).enableRLS();
 

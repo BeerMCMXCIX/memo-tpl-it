@@ -13,7 +13,10 @@ export async function listUsers() {
 export async function getUserForEdit(id: string) {
   await requireRole(["ADMIN"]);
   if (!/^[1-9][0-9]{0,9}$/.test(id) || Number(id) > 2147483647) notFound();
-  const [target] = await db.select(publicFields).from(users).where(eq(users.id, Number(id)));
+  const [target] = await db
+    .select(publicFields)
+    .from(users)
+    .where(eq(users.id, Number(id)));
   if (!target) notFound();
   return target;
 }

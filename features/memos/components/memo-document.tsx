@@ -27,7 +27,12 @@ function ContentNode({ node }: { node: MemoContent }): ReactNode {
         if (mark.type === "strike") text = <s>{text}</s>;
         if (mark.type === "textStyle")
           text = (
-            <span style={{ fontSize: mark.attrs?.fontSize, fontFamily: fontStyle(mark.attrs?.fontFamily) }}>
+            <span
+              style={{
+                fontSize: mark.attrs?.fontSize,
+                fontFamily: fontStyle(mark.attrs?.fontFamily),
+              }}
+            >
               {text}
             </span>
           );
@@ -103,7 +108,14 @@ function ContentNode({ node }: { node: MemoContent }): ReactNode {
       );
     }
     case "tableRow":
-      return <tr style={{ height: attrs.rowHeight ?? undefined }} data-row-height={attrs.rowHeight ?? undefined}>{children}</tr>;
+      return (
+        <tr
+          style={{ height: attrs.rowHeight ?? undefined }}
+          data-row-height={attrs.rowHeight ?? undefined}
+        >
+          {children}
+        </tr>
+      );
     case "tableCell":
     case "tableHeader": {
       const Cell = node.type === "tableHeader" ? "th" : "td";
@@ -111,7 +123,10 @@ function ContentNode({ node }: { node: MemoContent }): ReactNode {
         <Cell
           colSpan={attrs.colspan}
           rowSpan={attrs.rowspan}
-          style={{ textAlign: attrs.align, verticalAlign: attrs.verticalAlign ?? undefined }}
+          style={{
+            textAlign: attrs.align,
+            verticalAlign: attrs.verticalAlign ?? undefined,
+          }}
         >
           {children}
         </Cell>
@@ -136,7 +151,10 @@ export function MemoDocument({
   };
 }) {
   const header = <MemoPaperHeader memo={memo} />;
-  const signatures = renderMemoSignatureRows(memo.signatures, memo.preparedByName);
+  const signatures = renderMemoSignatureRows(
+    memo.signatures,
+    memo.preparedByName,
+  );
   return (
     <MemoPages
       modern={defaultMemoFont(memo.content) === "Sarabun"}

@@ -19,18 +19,34 @@ export function AppHeader({ user }: { user: PublicUser }) {
       <SidebarTrigger />
       <span aria-hidden="true" className="h-4 w-px bg-border" />
       {current && (
-        <nav aria-label="เส้นทางปัจจุบัน" className="flex min-w-0 items-center gap-2 text-sm">
-          <span className="hidden shrink-0 text-muted-foreground lg:inline">{current.group}</span>
-          <ChevronRight aria-hidden="true" className="hidden size-3 shrink-0 text-muted-foreground lg:block" />
+        <nav
+          aria-label="เส้นทางปัจจุบัน"
+          className="flex min-w-0 items-center gap-2 text-sm"
+        >
+          <span className="hidden shrink-0 text-muted-foreground lg:inline">
+            {current.group}
+          </span>
+          <ChevronRight
+            aria-hidden="true"
+            className="hidden size-3 shrink-0 text-muted-foreground lg:block"
+          />
           {detail && (
             <>
-              <Link href={current.href} className="hidden shrink-0 text-muted-foreground hover:text-teal-700 sm:inline">
+              <Link
+                href={current.href}
+                className="hidden shrink-0 text-muted-foreground hover:text-teal-700 sm:inline"
+              >
                 {current.label}
               </Link>
-              <ChevronRight aria-hidden="true" className="hidden size-3 shrink-0 text-muted-foreground sm:block" />
+              <ChevronRight
+                aria-hidden="true"
+                className="hidden size-3 shrink-0 text-muted-foreground sm:block"
+              />
             </>
           )}
-          <span aria-current="page" className="truncate font-medium">{detail ?? current.label}</span>
+          <span aria-current="page" className="truncate font-medium">
+            {detail ?? current.label}
+          </span>
         </nav>
       )}
       <AccountMenu user={user} />

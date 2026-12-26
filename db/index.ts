@@ -19,7 +19,9 @@ function createPool() {
       ? { statement_timeout: 30_000, lock_timeout: 5_000 }
       : {}),
   });
-  pool.on("error", (error) => { logFailure("database.pool", error); });
+  pool.on("error", (error) => {
+    logFailure("database.pool", error);
+  });
   return pool;
 }
 

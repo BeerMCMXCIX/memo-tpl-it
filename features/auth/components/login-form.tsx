@@ -38,7 +38,9 @@ export function LoginForm() {
       window.location.replace("/dashboard");
     } catch {
       toast.dismiss(toastId);
-      setError("root.server", { message: "เชื่อมต่อระบบไม่สำเร็จ กรุณาลองอีกครั้ง" });
+      setError("root.server", {
+        message: "เชื่อมต่อระบบไม่สำเร็จ กรุณาลองอีกครั้ง",
+      });
     }
   }
 
@@ -136,7 +138,10 @@ export function LoginForm() {
       </div>
 
       {errors.root?.server?.message && (
-        <p role="alert" className="rounded-lg border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-800">
+        <p
+          role="alert"
+          className="rounded-lg border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-800"
+        >
           {errors.root.server.message}
         </p>
       )}

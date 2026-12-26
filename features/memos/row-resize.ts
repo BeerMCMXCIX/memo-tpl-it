@@ -9,8 +9,15 @@ function attachRowResize(view: EditorView) {
   let cancelDrag: (() => void) | undefined;
 
   function start(event: PointerEvent) {
-    if (!event.isPrimary || event.button !== 0 || !view.editable || view.composing ||
-      !(event.target instanceof Element) || root.closest("[inert]")) return;
+    if (
+      !event.isPrimary ||
+      event.button !== 0 ||
+      !view.editable ||
+      view.composing ||
+      !(event.target instanceof Element) ||
+      root.closest("[inert]")
+    )
+      return;
     const cell = event.target.closest<HTMLTableCellElement>("td, th");
     if (!cell || !root.contains(cell)) return;
     const rect = cell.getBoundingClientRect();
@@ -20,9 +27,12 @@ function attachRowResize(view: EditorView) {
     const table = cell.closest("table");
     if (!first || !table) return;
     const index = first.rowIndex + cell.rowSpan - 1;
-    const row = Math.abs(rect.bottom - event.clientY) <= 5 ? table.rows.item(index)
-      : Math.abs(rect.top - event.clientY) <= 3 && first.rowIndex > 0
-        ? table.rows.item(first.rowIndex - 1) : null;
+    const row =
+      Math.abs(rect.bottom - event.clientY) <= 5
+        ? table.rows.item(index)
+        : Math.abs(rect.top - event.clientY) <= 3 && first.rowIndex > 0
+          ? table.rows.item(first.rowIndex - 1)
+          : null;
     if (!row) return;
 
     const snapshot = view.state.doc;
@@ -50,7 +60,10 @@ function attachRowResize(view: EditorView) {
       cancelDrag = undefined;
     }
     function height(y: number) {
-      return Math.max(MIN_ROW_HEIGHT, Math.min(MAX_ROW_HEIGHT, Math.round(bounds.height + y - startY)));
+      return Math.max(
+        MIN_ROW_HEIGHT,
+        Math.min(MAX_ROW_HEIGHT, Math.round(bounds.height + y - startY)),
+      );
     }
     function move(pointer: PointerEvent) {
       if (pointer.pointerId !== pointerId) return;
@@ -61,19 +74,38 @@ function attachRowResize(view: EditorView) {
     cancelDrag = stop;
     move(event);
     window.addEventListener("pointermove", move, options);
-    window.addEventListener("pointerup", (pointer) => {
-      if (pointer.pointerId !== pointerId) return;
-      stop();
-      if (Math.abs(pointer.clientY - startY) < 2 || view.state.doc !== snapshot ||
-        !view.editable || root.closest("[inert]")) return;
-      view.dispatch(view.state.tr.setNodeAttribute(pos, "rowHeight", height(pointer.clientY)));
-    }, options);
+    window.addEventListener(
+      "pointerup",
+      (pointer) => {
+        if (pointer.pointerId !== pointerId) return;
+        stop();
+        if (
+          Math.abs(pointer.clientY - startY) < 2 ||
+          view.state.doc !== snapshot ||
+          !view.editable ||
+          root.closest("[inert]")
+        )
+          return;
+        view.dispatch(
+          view.state.tr.setNodeAttribute(
+            pos,
+            "rowHeight",
+            height(pointer.clientY),
+          ),
+        );
+      },
+      options,
+    );
     window.addEventListener("pointercancel", stop, options);
     window.addEventListener("blur", stop, options);
     window.addEventListener("scroll", stop, options);
-    window.addEventListener("keydown", (key) => {
-      if (key.key === "Escape") stop();
-    }, options);
+    window.addEventListener(
+      "keydown",
+      (key) => {
+        if (key.key === "Escape") stop();
+      },
+      options,
+    );
   }
 
   root.addEventListener("pointerdown", start, true);

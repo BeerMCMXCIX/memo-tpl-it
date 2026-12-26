@@ -18,27 +18,44 @@ async function markUnused(userId?: number, removedIds: number[] = []) {
       userId === undefined ? undefined : eq(images.uploadedById, userId),
       lt(images.createdAt, sql`now() - interval '24 hours'`),
     );
-    const candidates = await tx.select({ id: images.id }).from(images)
-      .where(and(
-        or(
-          and(like(images.fileKey, "memos/%"), or(
-            removedIds.length ? inArray(images.id, removedIds) : undefined,
-            expired,
-          )),
-          and(like(images.fileKey, "uploading/memos/%"), expired),
+    const candidates = await tx
+      .select({ id: images.id })
+      .from(images)
+      .where(
+        and(
+          or(
+            and(
+              like(images.fileKey, "memos/%"),
+              or(
+                removedIds.length ? inArray(images.id, removedIds) : undefined,
+                expired,
+              ),
+            ),
+            and(like(images.fileKey, "uploading/memos/%"), expired),
+          ),
+          unreferencedMemoImages(),
         ),
-        unreferencedMemoImages(),
-      ))
-      .orderBy(asc(images.id)).limit(BATCH_SIZE)
+      )
+      .orderBy(asc(images.id))
+      .limit(BATCH_SIZE)
       .for("update", { of: images, skipLocked: true });
     if (!candidates.length) return [];
 
-    return tx.update(images).set({
-      fileKey: sql`${pending}::text || regexp_replace(${images.fileKey}, '^uploading/', '')`,
-    }).where(and(
-      inArray(images.id, candidates.map(({ id }) => id)),
-      unreferencedMemoImages(),
-    )).returning({ fileKey: images.fileKey });
+    return tx
+      .update(images)
+      .set({
+        fileKey: sql`${pending}::text || regexp_replace(${images.fileKey}, '^uploading/', '')`,
+      })
+      .where(
+        and(
+          inArray(
+            images.id,
+            candidates.map(({ id }) => id),
+          ),
+          unreferencedMemoImages(),
+        ),
+      )
+      .returning({ fileKey: images.fileKey });
   });
 }
 
@@ -47,7 +64,8 @@ async function finishDeletion(rows: { fileKey: string }[]) {
   const keys = rows.map(({ fileKey }) => fileKey);
   // Only immutable UUID paths are deleted. On failure the markers survive for retry.
   await deleteMemoImages(keys.map((key) => key.slice(pending.length)));
-  const deleted = await db.delete(images)
+  const deleted = await db
+    .delete(images)
     .where(and(inArray(images.fileKey, keys), unreferencedMemoImages()))
     .returning({ id: images.id });
   return deleted.length;
@@ -55,14 +73,22 @@ async function finishDeletion(rows: { fileKey: string }[]) {
 
 // Called by the scheduler. Retry previous jobs even for users who never sign in again.
 export async function sweepMemoImages() {
-  const backlog = await db.select({ fileKey: images.fileKey }).from(images)
-    .where(and(like(images.fileKey, "deleting/memos/%"), unreferencedMemoImages()))
-    .orderBy(asc(images.id)).limit(BATCH_SIZE);
+  const backlog = await db
+    .select({ fileKey: images.fileKey })
+    .from(images)
+    .where(
+      and(like(images.fileKey, "deleting/memos/%"), unreferencedMemoImages()),
+    )
+    .orderBy(asc(images.id))
+    .limit(BATCH_SIZE);
   if (backlog.length) return finishDeletion(backlog);
   return finishDeletion(await markUnused());
 }
 
-export async function cleanupExpiredUploads(userId: number, removedIds: number[] = []) {
+export async function cleanupExpiredUploads(
+  userId: number,
+  removedIds: number[] = [],
+) {
   try {
     await finishDeletion(await markUnused(userId, removedIds));
   } catch (error) {

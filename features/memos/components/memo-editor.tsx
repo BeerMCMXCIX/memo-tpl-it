@@ -12,7 +12,11 @@ import { MemoToolbar } from "./memo-toolbar";
 import { MemoLivePages } from "./memo-live-pages";
 import { Plugin } from "@tiptap/pm/state";
 import type { Node as EditorNode } from "@tiptap/pm/model";
-import { IMAGE_LIMIT_MESSAGE, MAX_MEMO_IMAGES, type MemoSignature } from "../types";
+import {
+  IMAGE_LIMIT_MESSAGE,
+  MAX_MEMO_IMAGES,
+  type MemoSignature,
+} from "../types";
 import { useMemoImageUpload } from "../upload";
 import { MemoTableView } from "../memo-table-view";
 import { MemoFormatting } from "../editor-format";
@@ -36,8 +40,11 @@ const MemoImage = Image.extend({
           if (!transaction.docChanged) return true;
           const total = countImages(transaction.doc);
           // Allow reducing oversized legacy drafts and moving existing images.
-          if (total <= MAX_MEMO_IMAGES || total <= countImages(state.doc)) return true;
-          queueMicrotask(() => toast.error(IMAGE_LIMIT_MESSAGE, { id: "memo-image-limit" }));
+          if (total <= MAX_MEMO_IMAGES || total <= countImages(state.doc))
+            return true;
+          queueMicrotask(() =>
+            toast.error(IMAGE_LIMIT_MESSAGE, { id: "memo-image-limit" }),
+          );
           return false;
         },
       }),

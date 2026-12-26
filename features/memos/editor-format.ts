@@ -1,5 +1,10 @@
 import { Extension, type GlobalAttributes } from "@tiptap/react";
-import { fontStyle, MAX_ROW_HEIGHT, MIN_ROW_HEIGHT, VERTICAL_ALIGNMENTS } from "./format";
+import {
+  fontStyle,
+  MAX_ROW_HEIGHT,
+  MIN_ROW_HEIGHT,
+  VERTICAL_ALIGNMENTS,
+} from "./format";
 import { rowResizePlugin } from "./row-resize";
 
 export const MemoFormatting = Extension.create({
@@ -23,7 +28,12 @@ export const MemoFormatting = Extension.create({
             },
             renderHTML: ({ fontFamily }) => {
               const family = fontStyle(fontFamily);
-              return family ? { "data-memo-font": fontFamily, style: `font-family: ${family}` } : {};
+              return family
+                ? {
+                    "data-memo-font": fontFamily,
+                    style: `font-family: ${family}`,
+                  }
+                : {};
             },
           },
         },
@@ -35,11 +45,19 @@ export const MemoFormatting = Extension.create({
             default: null,
             parseHTML: (element) => {
               const height = Number(element.getAttribute("data-row-height"));
-              return Number.isInteger(height) && height >= MIN_ROW_HEIGHT && height <= MAX_ROW_HEIGHT
-                ? height : null;
+              return Number.isInteger(height) &&
+                height >= MIN_ROW_HEIGHT &&
+                height <= MAX_ROW_HEIGHT
+                ? height
+                : null;
             },
-            renderHTML: ({ rowHeight }) => rowHeight
-              ? { "data-row-height": rowHeight, style: `height: ${rowHeight}px` } : {},
+            renderHTML: ({ rowHeight }) =>
+              rowHeight
+                ? {
+                    "data-row-height": rowHeight,
+                    style: `height: ${rowHeight}px`,
+                  }
+                : {},
           },
         },
       },
@@ -48,8 +66,14 @@ export const MemoFormatting = Extension.create({
         attributes: {
           verticalAlign: {
             default: null,
-            parseHTML: (element) => VERTICAL_ALIGNMENTS.find((value) => value === element.style.verticalAlign) ?? null,
-            renderHTML: ({ verticalAlign }) => verticalAlign ? { style: `vertical-align: ${verticalAlign}` } : {},
+            parseHTML: (element) =>
+              VERTICAL_ALIGNMENTS.find(
+                (value) => value === element.style.verticalAlign,
+              ) ?? null,
+            renderHTML: ({ verticalAlign }) =>
+              verticalAlign
+                ? { style: `vertical-align: ${verticalAlign}` }
+                : {},
           },
         },
       },

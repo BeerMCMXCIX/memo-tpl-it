@@ -14,7 +14,9 @@ export function fontStyle(name: unknown) {
   return undefined;
 }
 
-export function newMemoContent(source: MemoContent = { type: "doc", content: [{ type: "paragraph" }] }): MemoContent {
+export function newMemoContent(
+  source: MemoContent = { type: "doc", content: [{ type: "paragraph" }] },
+): MemoContent {
   return { ...source, attrs: { ...source.attrs, memoLayout: 2 } };
 }
 

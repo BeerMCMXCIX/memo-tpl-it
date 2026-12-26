@@ -1,7 +1,19 @@
 import { sql } from "drizzle-orm";
 import {
-  boolean, check, index, integer, jsonb, pgTable, primaryKey, serial,
-  text, timestamp, unique, uniqueIndex, uuid, varchar,
+  boolean,
+  check,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  primaryKey,
+  serial,
+  text,
+  timestamp,
+  unique,
+  uniqueIndex,
+  uuid,
+  varchar,
 } from "drizzle-orm/pg-core";
 import type { MemoContent, MemoSignature } from "../../features/memos/types";
 import { memoStatus } from "./enums";
@@ -19,7 +31,10 @@ export const memoNumberCounters = pgTable(
     updatedAt: time("updated_at").defaultNow().notNull(),
   },
   (t) => [
-    check("memo_period_check", sql`${t.periodKey} ~ '^IN-TP-IT-[0-9]{4}/(0[1-9]|1[0-2])$'`),
+    check(
+      "memo_period_check",
+      sql`${t.periodKey} ~ '^IN-TP-IT-[0-9]{4}/(0[1-9]|1[0-2])$'`,
+    ),
     check("memo_counter_check", sql`${t.lastNumber} >= 0`),
   ],
 ).enableRLS();
@@ -29,13 +44,18 @@ export const memoDocuments = pgTable(
   {
     id: uuid("id").defaultRandom().primaryKey(),
     documentNumber: varchar("document_number", { length: 50 }).unique(),
-    periodKey: varchar("period_key", { length: 32 })
-      .references(() => memoNumberCounters.periodKey, { onDelete: "restrict" }),
+    periodKey: varchar("period_key", { length: 32 }).references(
+      () => memoNumberCounters.periodKey,
+      { onDelete: "restrict" },
+    ),
     runningNumber: integer("running_number"),
     subject: varchar("subject", { length: 500 }).notNull(),
     recipient: varchar("recipient", { length: 300 }).notNull(),
     content: jsonb("content").$type<MemoContent>().notNull(),
-    signatures: jsonb("signatures").$type<MemoSignature[]>().default([]).notNull(),
+    signatures: jsonb("signatures")
+      .$type<MemoSignature[]>()
+      .default([])
+      .notNull(),
     preparedByName: varchar("prepared_by_name", { length: 100 }).notNull(),
     status: memoStatus("status").default("DRAFT").notNull(),
     revision: integer("revision").default(1).notNull(),
@@ -58,14 +78,19 @@ export const memoDocuments = pgTable(
     index("memo_issued_idx").on(t.issuedAt, t.id),
     index("memo_updated_idx").on(t.updatedAt, t.id),
     check("memo_revision_check", sql`${t.revision} > 0`),
-    check("memo_fields_check", sql`
+    check(
+      "memo_fields_check",
+      sql`
       btrim(${t.subject}) <> '' AND btrim(${t.recipient}) <> ''
       AND btrim(${t.preparedByName}) <> ''
       AND ${t.content} @> '{"type":"doc"}'::jsonb
       AND jsonb_typeof(${t.signatures}) = 'array'
       AND jsonb_array_length(${t.signatures}) <= 24
-    `),
-    check("memo_issue_check", sql`
+    `,
+    ),
+    check(
+      "memo_issue_check",
+      sql`
       CASE WHEN ${t.status} = 'DRAFT' THEN
         ${t.documentNumber} IS NULL AND ${t.periodKey} IS NULL
         AND ${t.runningNumber} IS NULL AND ${t.issuedAt} IS NULL AND ${t.issuedById} IS NULL
@@ -79,8 +104,11 @@ export const memoDocuments = pgTable(
         AND ${t.documentNumber} = ${t.periodKey} || '-' ||
           lpad(${t.runningNumber}::text, greatest(3, length(${t.runningNumber}::text)), '0')
       END
-    `),
-    check("memo_cancel_check", sql`
+    `,
+    ),
+    check(
+      "memo_cancel_check",
+      sql`
       CASE WHEN ${t.status} = 'CANCELLED' THEN
         ${t.cancelledAt} IS NOT NULL AND ${t.cancelledAt} >= ${t.issuedAt}
         AND ${t.cancelledById} IS NOT NULL AND ${t.cancellationReason} IS NOT NULL
@@ -88,11 +116,15 @@ export const memoDocuments = pgTable(
       ELSE
         ${t.cancelledAt} IS NULL AND ${t.cancelledById} IS NULL AND ${t.cancellationReason} IS NULL
       END
-    `),
-    check("memo_delete_check", sql`
+    `,
+    ),
+    check(
+      "memo_delete_check",
+      sql`
       (${t.deletedAt} IS NULL) = (${t.deletedById} IS NULL)
       AND (${t.deletedAt} IS NULL OR ${t.status} <> 'ISSUED')
-    `),
+    `,
+    ),
   ],
 ).enableRLS();
 
@@ -110,15 +142,22 @@ export const memoImages = pgTable(
     index("memo_image_uploader_idx").on(t.uploadedById, t.createdAt),
     index("memo_image_age_idx").on(t.createdAt),
     check("memo_image_size_check", sql`${t.fileSize} BETWEEN 1 AND 4194304`),
-    check("memo_image_type_check", sql`${t.mimeType} IN ('image/jpeg','image/png','image/webp')`),
+    check(
+      "memo_image_type_check",
+      sql`${t.mimeType} IN ('image/jpeg','image/png','image/webp')`,
+    ),
   ],
 ).enableRLS();
 
 export const memoDocumentImages = pgTable(
   "memo_document_images",
   {
-    memoId: uuid("memo_id").notNull().references(() => memoDocuments.id, { onDelete: "cascade" }),
-    imageId: integer("image_id").notNull().references(() => memoImages.id, { onDelete: "restrict" }),
+    memoId: uuid("memo_id")
+      .notNull()
+      .references(() => memoDocuments.id, { onDelete: "cascade" }),
+    imageId: integer("image_id")
+      .notNull()
+      .references(() => memoImages.id, { onDelete: "restrict" }),
   },
   (t) => [
     primaryKey({ columns: [t.memoId, t.imageId] }),
@@ -142,9 +181,12 @@ export const memoSigners = pgTable(
     uniqueIndex("memo_signers_active_unique")
       .on(sql`lower(btrim(${t.name}))`, sql`lower(btrim(${t.position}))`)
       .where(sql`${t.isActive} = true`),
-    check("memo_signer_fields_check", sql`
+    check(
+      "memo_signer_fields_check",
+      sql`
       ${t.revision} > 0 AND btrim(${t.name}) <> '' AND btrim(${t.position}) <> ''
-    `),
+    `,
+    ),
   ],
 ).enableRLS();
 

@@ -2,12 +2,18 @@ import { TableView } from "@tiptap/extension-table";
 import type { Node as EditorNode } from "@tiptap/pm/model";
 import { TableMap } from "@tiptap/pm/tables";
 import type { EditorView } from "@tiptap/pm/view";
-import { columnPercent, fitColumns, MIN_COLUMN, TABLE_SPACE } from "./table-widths";
+import {
+  columnPercent,
+  fitColumns,
+  MIN_COLUMN,
+  TABLE_SPACE,
+} from "./table-widths";
 
 function widthsFor(node: EditorNode) {
   const widths: number[] = [];
   node.firstChild?.forEach(({ attrs }) => {
-    for (let i = 0; i < attrs.colspan; i++) widths.push(attrs.colwidth?.[i] ?? 0);
+    for (let i = 0; i < attrs.colspan; i++)
+      widths.push(attrs.colwidth?.[i] ?? 0);
   });
   return fitColumns(widths);
 }
@@ -16,8 +22,12 @@ export class MemoTableView extends TableView {
   private widths: number[] = [];
   private cancel?: () => void;
 
-  constructor(node: EditorNode, min: number, private readonly editorView: EditorView,
-    attrs?: Record<string, string>) {
+  constructor(
+    node: EditorNode,
+    min: number,
+    private readonly editorView: EditorView,
+    attrs?: Record<string, string>,
+  ) {
     super(node, min, editorView, attrs);
     this.fit();
     this.table.addEventListener("pointermove", this.hover);
@@ -58,7 +68,8 @@ export class MemoTableView extends TableView {
     const map = TableMap.get(this.node);
     const bounds = map.findCell(pos.before() - start);
     const edge = right ? bounds.right : bounds.left;
-    if (edge <= 0 || edge >= map.width || map.width !== this.widths.length) return;
+    if (edge <= 0 || edge >= map.width || map.width !== this.widths.length)
+      return;
     return { edge, start, map, x: right ? rect.right : rect.left };
   }
 
@@ -73,8 +84,15 @@ export class MemoTableView extends TableView {
 
   private start = (event: PointerEvent) => {
     const view = this.editorView;
-    if (!event.isPrimary || event.button !== 0 || !view.editable || view.composing ||
-        this.table.closest("[inert]") || this.cancel) return;
+    if (
+      !event.isPrimary ||
+      event.button !== 0 ||
+      !view.editable ||
+      view.composing ||
+      this.table.closest("[inert]") ||
+      this.cancel
+    )
+      return;
     const hit = this.divider(event);
     if (!hit) return;
     event.preventDefault();
@@ -85,14 +103,21 @@ export class MemoTableView extends TableView {
     const widths = this.widths.slice();
     const left = widths[edge - 1];
     const right = widths[edge];
-    const fragment = Array.from(this.table.getClientRects()).find((rect) =>
-      event.clientX >= rect.left && event.clientX <= rect.right &&
-      event.clientY >= rect.top && event.clientY <= rect.bottom);
+    const fragment = Array.from(this.table.getClientRects()).find(
+      (rect) =>
+        event.clientX >= rect.left &&
+        event.clientX <= rect.right &&
+        event.clientY >= rect.top &&
+        event.clientY <= rect.bottom,
+    );
     if (!fragment) return;
     const scale = (fragment.width - 1) / TABLE_SPACE;
     if (scale <= 0) return;
-    const delta = (clientX: number) => Math.max(MIN_COLUMN - left,
-      Math.min(right - MIN_COLUMN, (clientX - event.clientX) / scale));
+    const delta = (clientX: number) =>
+      Math.max(
+        MIN_COLUMN - left,
+        Math.min(right - MIN_COLUMN, (clientX - event.clientX) / scale),
+      );
 
     const guide = document.createElement("div");
     guide.className = "memo-column-guide";
@@ -109,38 +134,59 @@ export class MemoTableView extends TableView {
       this.leave();
     };
     this.cancel = stop;
-    window.addEventListener("pointermove", (pointer) => {
-      if (pointer.pointerId === event.pointerId)
-        guide.style.left = `${x + delta(pointer.clientX) * scale}px`;
-    }, options);
-    window.addEventListener("pointerup", (pointer) => {
-      if (pointer.pointerId !== event.pointerId) return;
-      stop();
-      const change = delta(pointer.clientX);
-      if (Math.abs(change) < 0.5 || view.state.doc !== snapshot || !view.editable ||
-          this.table.closest("[inert]")) return;
-      widths[edge - 1] = left + change;
-      widths[edge] = right - change;
+    window.addEventListener(
+      "pointermove",
+      (pointer) => {
+        if (pointer.pointerId === event.pointerId)
+          guide.style.left = `${x + delta(pointer.clientX) * scale}px`;
+      },
+      options,
+    );
+    window.addEventListener(
+      "pointerup",
+      (pointer) => {
+        if (pointer.pointerId !== event.pointerId) return;
+        stop();
+        const change = delta(pointer.clientX);
+        if (
+          Math.abs(change) < 0.5 ||
+          view.state.doc !== snapshot ||
+          !view.editable ||
+          this.table.closest("[inert]")
+        )
+          return;
+        widths[edge - 1] = left + change;
+        widths[edge] = right - change;
 
-      // Freeze the other dividers, including those crossing merged cells.
-      const tr = view.state.tr;
-      const seen = new Set<number>();
-      map.map.forEach((offset, index) => {
-        if (seen.has(offset)) return;
-        seen.add(offset);
-        const cell = this.node.nodeAt(offset);
-        if (!cell) return;
-        const col = index % map.width;
-        tr.setNodeAttribute(start + offset, "colwidth", widths.slice(col, col + cell.attrs.colspan));
-      });
-      view.dispatch(tr);
-    }, options);
+        // Freeze the other dividers, including those crossing merged cells.
+        const tr = view.state.tr;
+        const seen = new Set<number>();
+        map.map.forEach((offset, index) => {
+          if (seen.has(offset)) return;
+          seen.add(offset);
+          const cell = this.node.nodeAt(offset);
+          if (!cell) return;
+          const col = index % map.width;
+          tr.setNodeAttribute(
+            start + offset,
+            "colwidth",
+            widths.slice(col, col + cell.attrs.colspan),
+          );
+        });
+        view.dispatch(tr);
+      },
+      options,
+    );
     window.addEventListener("pointercancel", stop, options);
     window.addEventListener("blur", stop, options);
     window.addEventListener("scroll", stop, options);
-    window.addEventListener("keydown", (key) => {
-      if (key.key === "Escape") stop();
-    }, options);
+    window.addEventListener(
+      "keydown",
+      (key) => {
+        if (key.key === "Escape") stop();
+      },
+      options,
+    );
   };
 
   destroy() {

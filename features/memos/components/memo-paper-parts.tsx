@@ -52,7 +52,9 @@ export function renderMemoSignatureRows(
     <section
       key={rowIndex}
       className="memo-signatures"
-      aria-label={signatures.length ? `ผู้ลงนามแถว ${rowIndex + 1}` : "ผู้ขออนุมัติ"}
+      aria-label={
+        signatures.length ? `ผู้ลงนามแถว ${rowIndex + 1}` : "ผู้ขออนุมัติ"
+      }
     >
       {rowIndex === 0 && (
         <div className="memo-requester">
@@ -61,24 +63,26 @@ export function renderMemoSignatureRows(
           <p>({preparedByName})</p>
         </div>
       )}
-      {signatures.slice(rowIndex * 4, rowIndex * 4 + 4).map((signature, index) => (
-        <div key={index} className="memo-signature">
-          <p>ความคิดเห็น</p>
-          <p className="mt-2">☐ อนุมัติ　☐ ไม่อนุมัติ　☐ รับทราบ</p>
-          <p
-            aria-hidden="true"
-            className="mt-4 overflow-hidden whitespace-nowrap leading-none"
-          >
-            {".".repeat(120)}
-          </p>
-          <p className="mt-3">ลายเซ็น ....................................</p>
-          <p className="mt-2 text-center">
-            ({signature.name || "................................"})
-          </p>
-          <p className="min-h-10 text-center">{signature.position}</p>
-          <p className="mt-4">วันที่ ....................................</p>
-        </div>
-      ))}
+      {signatures
+        .slice(rowIndex * 4, rowIndex * 4 + 4)
+        .map((signature, index) => (
+          <div key={index} className="memo-signature">
+            <p>ความคิดเห็น</p>
+            <p className="mt-2">☐ อนุมัติ　☐ ไม่อนุมัติ　☐ รับทราบ</p>
+            <p
+              aria-hidden="true"
+              className="mt-4 overflow-hidden whitespace-nowrap leading-none"
+            >
+              {".".repeat(120)}
+            </p>
+            <p className="mt-3">ลายเซ็น ....................................</p>
+            <p className="mt-2 text-center">
+              ({signature.name || "................................"})
+            </p>
+            <p className="min-h-10 text-center">{signature.position}</p>
+            <p className="mt-4">วันที่ ....................................</p>
+          </div>
+        ))}
     </section>
   ));
 }

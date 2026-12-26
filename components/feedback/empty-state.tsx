@@ -1,7 +1,12 @@
 import type { ReactNode } from "react";
 import { Inbox, SearchX } from "lucide-react";
 
-type Props = { title: string; description: string; filtered?: boolean; children?: ReactNode };
+type Props = {
+  title: string;
+  description: string;
+  filtered?: boolean;
+  children?: ReactNode;
+};
 
 export function EmptyState({ title, description, filtered, children }: Props) {
   const Icon = filtered ? SearchX : Inbox;

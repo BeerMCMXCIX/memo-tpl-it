@@ -18,7 +18,11 @@ import { MemoDocument } from "./memo-document";
 import { MemoPrintButton } from "./memo-print-button";
 import { prepareDraftPreview } from "../preview-actions";
 import {
-  MEMO_FROM, MEMO_PURPOSE, type MemoContent, type MemoSigner, type SignatureCard,
+  MEMO_FROM,
+  MEMO_PURPOSE,
+  type MemoContent,
+  type MemoSigner,
+  type SignatureCard,
 } from "../types";
 
 type Draft = {
@@ -35,22 +39,42 @@ type Props = {
   onFinished?: () => void;
 };
 
-export function MemoForm({ signers, preparedByName, onFinished, initial }: Props) {
+export function MemoForm({
+  signers,
+  preparedByName,
+  onFinished,
+  initial,
+}: Props) {
   const router = useRouter();
   const id = useRef(initial?.id ?? "");
-  const [data, setData] = useState<Draft>(() => initial ? {
-    subject: initial.subject, recipient: initial.recipient,
-    content: initial.revision === 0 ? newMemoContent(initial.content) : initial.content,
-    signatures: initial.signatures.map((item, index) => ({ ...item, id: String(index) })),
-  } : {
-    subject: "", recipient: "", signatures: [],
-    content: newMemoContent(),
-  });
+  const [data, setData] = useState<Draft>(() =>
+    initial
+      ? {
+          subject: initial.subject,
+          recipient: initial.recipient,
+          content:
+            initial.revision === 0
+              ? newMemoContent(initial.content)
+              : initial.content,
+          signatures: initial.signatures.map((item, index) => ({
+            ...item,
+            id: String(index),
+          })),
+        }
+      : {
+          subject: "",
+          recipient: "",
+          signatures: [],
+          content: newMemoContent(),
+        },
+  );
   const [pending, startTransition] = useTransition();
   const [uploading, setUploading] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [error, setError] = useState("");
-  const [preview, setPreview] = useState<React.ComponentProps<typeof MemoDocument>["memo"] | null>(null);
+  const [preview, setPreview] = useState<
+    React.ComponentProps<typeof MemoDocument>["memo"] | null
+  >(null);
 
   useEffect(() => {
     if (!dirty) return;
@@ -75,8 +99,13 @@ export function MemoForm({ signers, preparedByName, onFinished, initial }: Props
       try {
         if (!id.current) id.current = crypto.randomUUID();
         const result = await saveMemo({
-          ...data, id: id.current, revision: initial?.revision ?? 0,
-          signatures: data.signatures.map(({ name, position }) => ({ name, position })),
+          ...data,
+          id: id.current,
+          revision: initial?.revision ?? 0,
+          signatures: data.signatures.map(({ name, position }) => ({
+            name,
+            position,
+          })),
         });
         if ("error" in result) {
           setError(result.error);
@@ -87,7 +116,9 @@ export function MemoForm({ signers, preparedByName, onFinished, initial }: Props
         toast.success("บันทึกฉบับร่างแล้ว");
         router.replace(`/memos/${result.id}`);
       } catch {
-        setError("ไม่สามารถยืนยันการบันทึกได้ กรุณาตรวจรายการฉบับร่างก่อนลองอีกครั้ง");
+        setError(
+          "ไม่สามารถยืนยันการบันทึกได้ กรุณาตรวจรายการฉบับร่างก่อนลองอีกครั้ง",
+        );
       }
     });
   }
@@ -97,24 +128,35 @@ export function MemoForm({ signers, preparedByName, onFinished, initial }: Props
     setError("");
     startTransition(async () => {
       try {
-        const result = await prepareDraftPreview({
-          ...data,
-          signatures: data.signatures.map(({ name, position }) => ({ name, position })),
-        }, initial?.id);
+        const result = await prepareDraftPreview(
+          {
+            ...data,
+            signatures: data.signatures.map(({ name, position }) => ({
+              name,
+              position,
+            })),
+          },
+          initial?.id,
+        );
         if ("error" in result) setError(result.error);
         else setPreview(result.memo);
       } catch {
-        setError("เตรียมตัวอย่างไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง");
+        setError(
+          "เตรียมตัวอย่างไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+        );
       }
     });
   }
 
   return (
     <>
-      <form className="min-w-0 space-y-6" onSubmit={(event) => {
-        event.preventDefault();
-        save();
-      }}>
+      <form
+        className="min-w-0 space-y-6"
+        onSubmit={(event) => {
+          event.preventDefault();
+          save();
+        }}
+      >
         <fieldset
           disabled={pending || uploading}
           className="grid gap-4 rounded-xl border p-5 sm:grid-cols-2"
@@ -146,7 +188,8 @@ export function MemoForm({ signers, preparedByName, onFinished, initial }: Props
             />
           </label>
           <p className="text-sm text-muted-foreground sm:col-span-2">
-            กดบันทึกร่างเพื่อตรวจทานก่อนออกเลขเอกสาร ระบบจะกำหนดเลขและวันที่เมื่อยืนยันออกเอกสาร
+            กดบันทึกร่างเพื่อตรวจทานก่อนออกเลขเอกสาร
+            ระบบจะกำหนดเลขและวันที่เมื่อยืนยันออกเอกสาร
           </p>
         </fieldset>
         <MemoEditor
@@ -165,33 +208,65 @@ export function MemoForm({ signers, preparedByName, onFinished, initial }: Props
           disabled={pending || uploading}
           onChange={(signatures) => update({ signatures })}
         />
-        {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+        {error && (
+          <p role="alert" className="text-sm text-red-600">
+            {error}
+          </p>
+        )}
         <div className="flex flex-wrap items-center gap-3">
-          <Button type="submit" disabled={pending || uploading} className="bg-teal-700 text-white hover:bg-teal-800">
+          <Button
+            type="submit"
+            disabled={pending || uploading}
+            className="bg-teal-700 text-white hover:bg-teal-800"
+          >
             {pending ? "กำลังดำเนินการ…" : "บันทึกร่าง"}
           </Button>
-          <Button type="button" variant="outline" onClick={openPreview} disabled={pending || uploading}>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={openPreview}
+            disabled={pending || uploading}
+          >
             <Printer /> ดูตัวอย่างและพิมพ์
           </Button>
-          <CancelMemoDialog dirty={dirty || Boolean(initial && !initial.revision)} disabled={pending || uploading} onCancel={() => {
-            onFinished?.();
-            setDirty(false);
-            router.replace(initial?.revision ? `/memos/${initial.id}` : "/memos");
-          }} />
-          {dirty && <span className="text-xs text-muted-foreground">มีการเปลี่ยนแปลงที่ยังไม่บันทึก</span>}
+          <CancelMemoDialog
+            dirty={dirty || Boolean(initial && !initial.revision)}
+            disabled={pending || uploading}
+            onCancel={() => {
+              onFinished?.();
+              setDirty(false);
+              router.replace(
+                initial?.revision ? `/memos/${initial.id}` : "/memos",
+              );
+            }}
+          />
+          {dirty && (
+            <span className="text-xs text-muted-foreground">
+              มีการเปลี่ยนแปลงที่ยังไม่บันทึก
+            </span>
+          )}
         </div>
       </form>
-      <Dialog.Root open={preview !== null} onOpenChange={(open) => {
-        if (!open) setPreview(null);
-      }}>
+      <Dialog.Root
+        open={preview !== null}
+        onOpenChange={(open) => {
+          if (!open) setPreview(null);
+        }}
+      >
         <Dialog.Portal>
-          <Dialog.Content aria-describedby={undefined}
-            className="memo-draft-preview fixed inset-0 z-50 overflow-auto bg-slate-100 outline-none print:static print:overflow-visible print:bg-white">
+          <Dialog.Content
+            aria-describedby={undefined}
+            className="memo-draft-preview fixed inset-0 z-50 overflow-auto bg-slate-100 outline-none print:static print:overflow-visible print:bg-white"
+          >
             <div className="sticky top-0 z-10 mb-4 border-b bg-background print:hidden">
               <div className="mx-auto flex max-w-[210mm] flex-wrap items-center justify-between gap-3 px-4 py-3">
-                <Dialog.Title className="sr-only">ตัวอย่างฉบับร่าง A4</Dialog.Title>
+                <Dialog.Title className="sr-only">
+                  ตัวอย่างฉบับร่าง A4
+                </Dialog.Title>
                 <Dialog.Close asChild>
-                  <Button type="button" variant="outline">กลับไปแก้ไข</Button>
+                  <Button type="button" variant="outline">
+                    กลับไปแก้ไข
+                  </Button>
                 </Dialog.Close>
                 <MemoPrintButton />
               </div>

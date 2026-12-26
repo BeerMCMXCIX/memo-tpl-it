@@ -1,6 +1,11 @@
 import "server-only";
 import { sql } from "drizzle-orm";
-import { memoDocumentImages, memoDocuments, memoImages, type PublicUser } from "@/db/schema";
+import {
+  memoDocumentImages,
+  memoDocuments,
+  memoImages,
+  type PublicUser,
+} from "@/db/schema";
 
 export function unreferencedMemoImages() {
   return sql`not exists (

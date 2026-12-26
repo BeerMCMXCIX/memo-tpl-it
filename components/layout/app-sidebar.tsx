@@ -3,7 +3,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Files } from "lucide-react";
-import { Sidebar, SidebarContent, SidebarHeader, useSidebar } from "@/components/ui/sidebar";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarHeader,
+  useSidebar,
+} from "@/components/ui/sidebar";
 import type { PublicUser } from "@/db/schema";
 import { activeItem, navigationFor } from "@/config/navigation";
 import { site } from "@/config/site";
@@ -36,22 +41,39 @@ export function AppSidebar({ user }: { user: PublicUser }) {
               <h2 className="px-3 py-1 text-xs font-medium text-muted-foreground group-data-[collapsed=true]/sidebar:sr-only">
                 {group}
               </h2>
-              {navigation.filter((item) => item.group === group).map(({ href, label, icon: Icon }) => (
-                <Link
-                  key={href}
-                  href={href}
-                  title={label}
-                  aria-current={selected?.href === href ? (pathname === href ? "page" : "location") : undefined}
-                  onClick={() => setMobileOpen(false)}
-                  className={cn(
-                    "flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm transition-colors hover:bg-sidebar-accent focus-visible:outline-2 focus-visible:outline-teal-700 group-data-[collapsed=true]/sidebar:justify-center",
-                    selected?.href === href && "bg-sidebar-accent font-medium text-sidebar-accent-foreground",
-                  )}
-                >
-                  <Icon aria-hidden="true" className={cn("size-4 shrink-0", selected?.href === href && "text-teal-700")} />
-                  <span className="group-data-[collapsed=true]/sidebar:sr-only">{label}</span>
-                </Link>
-              ))}
+              {navigation
+                .filter((item) => item.group === group)
+                .map(({ href, label, icon: Icon }) => (
+                  <Link
+                    key={href}
+                    href={href}
+                    title={label}
+                    aria-current={
+                      selected?.href === href
+                        ? pathname === href
+                          ? "page"
+                          : "location"
+                        : undefined
+                    }
+                    onClick={() => setMobileOpen(false)}
+                    className={cn(
+                      "flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm transition-colors hover:bg-sidebar-accent focus-visible:outline-2 focus-visible:outline-teal-700 group-data-[collapsed=true]/sidebar:justify-center",
+                      selected?.href === href &&
+                        "bg-sidebar-accent font-medium text-sidebar-accent-foreground",
+                    )}
+                  >
+                    <Icon
+                      aria-hidden="true"
+                      className={cn(
+                        "size-4 shrink-0",
+                        selected?.href === href && "text-teal-700",
+                      )}
+                    />
+                    <span className="group-data-[collapsed=true]/sidebar:sr-only">
+                      {label}
+                    </span>
+                  </Link>
+                ))}
             </section>
           ))}
         </nav>

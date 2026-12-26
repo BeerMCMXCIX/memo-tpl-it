@@ -9,7 +9,13 @@ async function AuthenticatedShell({ children }: { children: ReactNode }) {
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   return (
-    <Suspense fallback={<p className="p-8" role="status">กำลังตรวจสอบสิทธิ์…</p>}>
+    <Suspense
+      fallback={
+        <p className="p-8" role="status">
+          กำลังตรวจสอบสิทธิ์…
+        </p>
+      }
+    >
       <AuthenticatedShell>{children}</AuthenticatedShell>
     </Suspense>
   );

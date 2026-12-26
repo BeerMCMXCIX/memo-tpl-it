@@ -189,7 +189,8 @@
   font-weight: 600;
 }
 /* Version 2 is opt-in. Old memos keep their original font and row metrics. */
-[data-memo-layout="2"] :is(.memo-body, .memo-sheet-header, .memo-signatures, .memo-sheet-number) {
+[data-memo-layout="2"]
+  :is(.memo-body, .memo-sheet-header, .memo-signatures, .memo-sheet-number) {
   font-family: var(--memo-sarabun), sans-serif;
 }
 [data-memo-layout="2"] .memo-body :is(th, td),

@@ -2,7 +2,8 @@ import "server-only";
 import type { db } from "@/db";
 import { auditLogs, type PublicUser } from "@/db/schema";
 
-type Event = Pick<typeof auditLogs.$inferInsert,
+type Event = Pick<
+  typeof auditLogs.$inferInsert,
   "action" | "entityType" | "entityId" | "beforeData" | "afterData" | "reason"
 >;
 

@@ -1,7 +1,17 @@
 import { z } from "zod";
-import { MAX_ROW_HEIGHT, MEMO_FONTS, MIN_ROW_HEIGHT, VERTICAL_ALIGNMENTS } from "./format";
+import {
+  MAX_ROW_HEIGHT,
+  MEMO_FONTS,
+  MIN_ROW_HEIGHT,
+  VERTICAL_ALIGNMENTS,
+} from "./format";
 import type { MemoContent } from "./types";
-import { FONT_SIZES, IMAGE_LIMIT_MESSAGE, MAX_MEMO_IMAGES, MAX_MEMO_SIGNERS } from "./types";
+import {
+  FONT_SIZES,
+  IMAGE_LIMIT_MESSAGE,
+  MAX_MEMO_IMAGES,
+  MAX_MEMO_SIGNERS,
+} from "./types";
 
 // Accept only the editor's supported nodes and attributes; never store arbitrary HTML.
 const nodeTypes = new Set([
@@ -31,7 +41,13 @@ const markTypes = new Set([
 const attrsSchema = z
   .object({
     memoLayout: z.literal(2).nullable().optional(),
-    rowHeight: z.number().int().min(MIN_ROW_HEIGHT).max(MAX_ROW_HEIGHT).nullable().optional(),
+    rowHeight: z
+      .number()
+      .int()
+      .min(MIN_ROW_HEIGHT)
+      .max(MAX_ROW_HEIGHT)
+      .nullable()
+      .optional(),
     verticalAlign: z.enum(VERTICAL_ALIGNMENTS).nullable().optional(),
     textAlign: z
       .enum(["left", "center", "right", "justify"])
@@ -122,8 +138,13 @@ export function memoContentIssue(value: unknown): string | null {
         return `${label}มีการตั้งค่าที่ไม่รองรับ${issuePath(attrs.error)}`;
       const { memoLayout, rowHeight, verticalAlign } = attrs.data;
       if (memoLayout != null && n.type !== "doc") return "รุ่นเอกสารไม่ถูกต้อง";
-      if (rowHeight != null && n.type !== "tableRow") return "ตำแหน่งความสูงแถวไม่ถูกต้อง";
-      if (verticalAlign != null && n.type !== "tableCell" && n.type !== "tableHeader")
+      if (rowHeight != null && n.type !== "tableRow")
+        return "ตำแหน่งความสูงแถวไม่ถูกต้อง";
+      if (
+        verticalAlign != null &&
+        n.type !== "tableCell" &&
+        n.type !== "tableHeader"
+      )
         return "ตำแหน่งการจัดแนวตั้งไม่ถูกต้อง";
     }
     if (n.marks !== undefined) {

@@ -52,16 +52,19 @@ export function SignerManagerDialog({
           change = { action: "create", name, position };
         } else {
           const { id, revision } = view.signer;
-          change = view.action === "delete"
-            ? { action: "delete", id, revision }
-            : { action: "edit", id, revision, name, position };
+          change =
+            view.action === "delete"
+              ? { action: "delete", id, revision }
+              : { action: "edit", id, revision, name, position };
         }
         const result = await changeMemoSigner(change);
         if (result.error) {
           setError(result.error);
           return;
         }
-        toast.success(view.action === "delete" ? "ลบรายชื่อแล้ว" : "บันทึกรายชื่อแล้ว");
+        toast.success(
+          view.action === "delete" ? "ลบรายชื่อแล้ว" : "บันทึกรายชื่อแล้ว",
+        );
         setSearch("");
         show({ action: "list" });
       } catch {
@@ -81,7 +84,12 @@ export function SignerManagerDialog({
       }}
     >
       <Dialog.Trigger asChild>
-        <Button type="button" variant="outline" className="h-11" disabled={disabled}>
+        <Button
+          type="button"
+          variant="outline"
+          className="h-11"
+          disabled={disabled}
+        >
           <Users /> จัดการผู้ลงนาม
         </Button>
       </Dialog.Trigger>
@@ -106,7 +114,10 @@ export function SignerManagerDialog({
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
                 />
-                <Button type="button" onClick={() => show({ action: "create" })}>
+                <Button
+                  type="button"
+                  onClick={() => show({ action: "create" })}
+                >
                   <Plus /> เพิ่มรายชื่อ
                 </Button>
               </div>
@@ -145,7 +156,9 @@ export function SignerManagerDialog({
               )}
               <div className="flex justify-end">
                 <Dialog.Close asChild>
-                  <Button type="button" variant="outline">ปิด</Button>
+                  <Button type="button" variant="outline">
+                    ปิด
+                  </Button>
                 </Dialog.Close>
               </div>
             </>
@@ -170,7 +183,9 @@ export function SignerManagerDialog({
                         name="name"
                         required
                         maxLength={100}
-                        defaultValue={view.action === "edit" ? view.signer.name : ""}
+                        defaultValue={
+                          view.action === "edit" ? view.signer.name : ""
+                        }
                       />
                     </label>
                     <label className="block space-y-2 text-sm">
@@ -179,18 +194,37 @@ export function SignerManagerDialog({
                         name="position"
                         required
                         maxLength={200}
-                        defaultValue={view.action === "edit" ? view.signer.position : ""}
+                        defaultValue={
+                          view.action === "edit" ? view.signer.position : ""
+                        }
                       />
                     </label>
                   </>
                 )}
-                {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+                {error && (
+                  <p role="alert" className="text-sm text-destructive">
+                    {error}
+                  </p>
+                )}
                 <div className="flex justify-end gap-2">
-                  <Button type="button" variant="outline" onClick={() => show({ action: "list" })}>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => show({ action: "list" })}
+                  >
                     ยกเลิก
                   </Button>
-                  <Button type="submit" variant={view.action === "delete" ? "destructive" : "default"}>
-                    {pending ? "กำลังบันทึก…" : view.action === "delete" ? "ยืนยันลบ" : "บันทึก"}
+                  <Button
+                    type="submit"
+                    variant={
+                      view.action === "delete" ? "destructive" : "default"
+                    }
+                  >
+                    {pending
+                      ? "กำลังบันทึก…"
+                      : view.action === "delete"
+                        ? "ยืนยันลบ"
+                        : "บันทึก"}
                   </Button>
                 </div>
               </fieldset>

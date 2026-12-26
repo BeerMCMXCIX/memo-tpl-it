@@ -210,7 +210,10 @@ export function MemoLivePages({
 
   const rows = renderMemoSignatureRows(signatures, preparedByName);
   return (
-    <div className={`memo-live-pages ${memoFontClasses}`} data-memo-layout={modern ? "2" : undefined}>
+    <div
+      className={`memo-live-pages ${memoFontClasses}`}
+      data-memo-layout={modern ? "2" : undefined}
+    >
       <div className="flex flex-wrap items-center justify-between gap-3 border-b bg-slate-50 px-4 py-2 text-xs text-slate-600">
         <span>
           A4 · แบ่งหน้าอัตโนมัติขณะพิมพ์ · เลื่อนแนวนอนเพื่อดูหน้าถัดไป

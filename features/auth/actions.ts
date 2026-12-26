@@ -9,33 +9,56 @@ import { sessions, users } from "@/db/schema";
 import { recordAudit } from "@/features/audit-logs/record";
 import { verifyPassword } from "./password.mjs";
 import { allowAttempt } from "./rate-limit";
-import { createSession, currentTokenHash, publicFields, setSessionCookie } from "./session";
+import {
+  createSession,
+  currentTokenHash,
+  publicFields,
+  setSessionCookie,
+} from "./session";
 import { loginSchema } from "./validation";
 
-export async function login(input: unknown): Promise<{ success: true } | { error: string }> {
+export async function login(
+  input: unknown,
+): Promise<{ success: true } | { error: string }> {
   const parsed = loginSchema.safeParse(input);
-  const denied = { error: "ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง หรือบัญชีไม่พร้อมใช้งาน" };
+  const denied = {
+    error: "ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง หรือบัญชีไม่พร้อมใช้งาน",
+  };
   if (!parsed.success) return denied;
   const { username, password } = parsed.data;
   try {
-    if (!await allowAttempt("login", username))
+    if (!(await allowAttempt("login", username)))
       return { error: "เข้าสู่ระบบหลายครั้งเกินไป กรุณารอ 15 นาที" };
 
-    const [account] = await db.select({ ...publicFields, passwordHash: users.passwordHash })
-      .from(users).where(eq(users.username, username)).limit(1);
+    const [account] = await db
+      .select({ ...publicFields, passwordHash: users.passwordHash })
+      .from(users)
+      .where(eq(users.username, username))
+      .limit(1);
     const valid = await verifyPassword(password, account?.passwordHash);
     if (!account || !valid || !account.isActive) {
-      if (account) await recordAudit(db, account, {
-        action: "USER_LOGIN_FAILED", entityType: "USER", entityId: String(account.id),
-      });
+      if (account)
+        await recordAudit(db, account, {
+          action: "USER_LOGIN_FAILED",
+          entityType: "USER",
+          entityId: String(account.id),
+        });
       return denied;
     }
 
     const previous = await currentTokenHash();
     const token = await db.transaction(async (tx) => {
       // Recheck after scrypt in case the account changed during verification.
-      const [fresh] = await tx.select().from(users).where(eq(users.id, account.id)).for("update");
-      if (!fresh?.isActive || fresh.passwordHash !== account.passwordHash || fresh.username !== username)
+      const [fresh] = await tx
+        .select()
+        .from(users)
+        .where(eq(users.id, account.id))
+        .for("update");
+      if (
+        !fresh?.isActive ||
+        fresh.passwordHash !== account.passwordHash ||
+        fresh.username !== username
+      )
         return null;
       return createSession(tx, fresh.id, previous);
     });

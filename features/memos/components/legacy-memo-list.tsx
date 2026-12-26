@@ -13,7 +13,16 @@ async function LegacyRedirect({ drafts, searchParams }: Props): Promise<never> {
     query.set("status", params.status);
   else query.set("scope", "history");
 
-  for (const key of ["q", "creator", "day", "month", "year", "page", "mine", "sort"]) {
+  for (const key of [
+    "q",
+    "creator",
+    "day",
+    "month",
+    "year",
+    "page",
+    "mine",
+    "sort",
+  ]) {
     const value = params[key];
     if (typeof value === "string" && value) query.set(key, value);
   }

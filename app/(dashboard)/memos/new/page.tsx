@@ -13,12 +13,26 @@ async function NewMemo({ searchParams }: Props) {
   const signers = await listMemoSigners();
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">{source ? "สร้างฉบับใหม่จากเอกสารเดิม" : "สร้าง Memo"}</h1>
-      <NewMemoForm key={source?.id ?? "new"} signers={signers} preparedByName={user.fullName}
-        initial={source ? {
-          id: "", revision: 0, subject: source.subject, recipient: source.recipient,
-          signatures: source.signatures, content: source.content,
-        } : undefined} />
+      <h1 className="text-2xl font-semibold">
+        {source ? "สร้างฉบับใหม่จากเอกสารเดิม" : "สร้าง Memo"}
+      </h1>
+      <NewMemoForm
+        key={source?.id ?? "new"}
+        signers={signers}
+        preparedByName={user.fullName}
+        initial={
+          source
+            ? {
+                id: "",
+                revision: 0,
+                subject: source.subject,
+                recipient: source.recipient,
+                signatures: source.signatures,
+                content: source.content,
+              }
+            : undefined
+        }
+      />
     </div>
   );
 }

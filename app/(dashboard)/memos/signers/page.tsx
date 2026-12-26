@@ -15,18 +15,27 @@ async function SignerDirectory() {
         <SignerManagerDialog signers={signers} disabled={false} />
       </div>
       <p className="text-sm text-muted-foreground">
-        เลือกและจัดลำดับผู้ลงนามในหน้าสร้าง Memo การแก้ไขรายชื่อกลางจะไม่เปลี่ยนชื่อในเอกสารเดิม
+        เลือกและจัดลำดับผู้ลงนามในหน้าสร้าง Memo
+        การแก้ไขรายชื่อกลางจะไม่เปลี่ยนชื่อในเอกสารเดิม
       </p>
       {signers.length ? (
         <ul className="divide-y rounded-xl border bg-card shadow-sm">
           {signers.map((signer) => (
-            <li key={signer.id} className="grid gap-1 p-4 text-sm wrap-anywhere sm:grid-cols-2">
+            <li
+              key={signer.id}
+              className="grid gap-1 p-4 text-sm wrap-anywhere sm:grid-cols-2"
+            >
               <span className="font-medium">{signer.name}</span>
               <span className="text-muted-foreground">{signer.position}</span>
             </li>
           ))}
         </ul>
-      ) : <EmptyState title="ยังไม่มีผู้ลงนาม" description="กดจัดการผู้ลงนามเพื่อเพิ่มรายชื่อและตำแหน่ง" />}
+      ) : (
+        <EmptyState
+          title="ยังไม่มีผู้ลงนาม"
+          description="กดจัดการผู้ลงนามเพื่อเพิ่มรายชื่อและตำแหน่ง"
+        />
+      )}
     </section>
   );
 }

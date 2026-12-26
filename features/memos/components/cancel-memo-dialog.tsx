@@ -42,8 +42,8 @@ export function CancelMemoDialog({
           <AlertDialogHeader>
             <AlertDialogTitle>ออกจากหน้าจัดทำ Memo</AlertDialogTitle>
             <AlertDialogDescription>
-              การเปลี่ยนแปลงที่ยังไม่บันทึกจะหายไป เอกสารที่บันทึกไว้ก่อนหน้านี้จะยังอยู่
-              ต้องการยกเลิกใช่หรือไม่
+              การเปลี่ยนแปลงที่ยังไม่บันทึกจะหายไป
+              เอกสารที่บันทึกไว้ก่อนหน้านี้จะยังอยู่ ต้องการยกเลิกใช่หรือไม่
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

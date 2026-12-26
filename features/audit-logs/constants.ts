@@ -24,12 +24,24 @@ export const displayActionLabels: Record<string, string> = {
 };
 
 export const entityLabels: Record<string, string> = {
-  MEMO: "เอกสาร Memo", USER: "บัญชีผู้ใช้", MEMO_SIGNER: "ผู้ลงนาม",
+  MEMO: "เอกสาร Memo",
+  USER: "บัญชีผู้ใช้",
+  MEMO_SIGNER: "ผู้ลงนาม",
 };
 
 export const fieldLabels: Record<string, string> = {
-  username: "ชื่อผู้ใช้", fullName: "ชื่อและนามสกุล", role: "สิทธิ์", isActive: "เปิดใช้งาน",
-  name: "ชื่อผู้ลงนาม", position: "ตำแหน่ง", subject: "เรื่อง", recipient: "เสนอ",
-  documentNumber: "เลขที่เอกสาร", status: "สถานะ", revision: "รุ่นเอกสาร",
-  signerCount: "จำนวนผู้ลงนาม", deleted: "ลบแล้ว", bootstrap: "บัญชีเริ่มต้น",
+  username: "ชื่อผู้ใช้",
+  fullName: "ชื่อและนามสกุล",
+  role: "สิทธิ์",
+  isActive: "เปิดใช้งาน",
+  name: "ชื่อผู้ลงนาม",
+  position: "ตำแหน่ง",
+  subject: "เรื่อง",
+  recipient: "เสนอ",
+  documentNumber: "เลขที่เอกสาร",
+  status: "สถานะ",
+  revision: "รุ่นเอกสาร",
+  signerCount: "จำนวนผู้ลงนาม",
+  deleted: "ลบแล้ว",
+  bootstrap: "บัญชีเริ่มต้น",
 };

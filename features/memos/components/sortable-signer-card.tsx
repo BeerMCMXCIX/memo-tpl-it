@@ -15,7 +15,12 @@ type Props = {
 };
 
 export function SortableSignerCard({
-  card, index, count, disabled, onMove, onRemove,
+  card,
+  index,
+  count,
+  disabled,
+  onMove,
+  onRemove,
 }: Props) {
   const { ref, handleRef } = useSortable({
     id: card.id,
@@ -69,8 +74,12 @@ export function SortableSignerCard({
           <X />
         </Button>
       </div>
-      <p className="wrap-anywhere text-sm font-medium">{card.name || "ช่องว่าง"}</p>
-      <p className="wrap-anywhere text-sm text-muted-foreground">{card.position}</p>
+      <p className="wrap-anywhere text-sm font-medium">
+        {card.name || "ช่องว่าง"}
+      </p>
+      <p className="wrap-anywhere text-sm text-muted-foreground">
+        {card.position}
+      </p>
     </div>
   );
 }

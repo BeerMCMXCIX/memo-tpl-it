@@ -1,4 +1,8 @@
-import { passwordMin, passwordMax, passwordRange } from "../lib/password-policy.mjs";
+import {
+  passwordMin,
+  passwordMax,
+  passwordRange,
+} from "../lib/password-policy.mjs";
 import env from "@next/env";
 import pg from "pg";
 import { createInterface } from "node:readline/promises";
@@ -51,7 +55,9 @@ async function main() {
     password.length > passwordMax ||
     password !== confirmation
   ) {
-    throw new Error(`รหัสผ่านต้องยาว ${passwordRange} ตัวอักษร และตรงกับช่องยืนยัน`);
+    throw new Error(
+      `รหัสผ่านต้องยาว ${passwordRange} ตัวอักษร และตรงกับช่องยืนยัน`,
+    );
   }
 
   if (/[\u0E00-\u0E7F]/u.test(password))
@@ -82,9 +88,7 @@ async function main() {
         "SELECT id FROM public.users WHERE role = 'ADMIN' LIMIT 1",
       );
       if (existing.rowCount)
-        throw new Error(
-          "มี ADMIN แล้ว สคริปต์นี้ไม่แก้ไขหรือแทนที่บัญชีเดิม",
-        );
+        throw new Error("มี ADMIN แล้ว สคริปต์นี้ไม่แก้ไขหรือแทนที่บัญชีเดิม");
       const created = await client.query(
         "INSERT INTO public.users (username, password_hash, full_name, role, is_active) VALUES ($1, $2, $3, 'ADMIN', true) RETURNING id",
         [username, passwordHash, fullName],
@@ -94,16 +98,23 @@ async function main() {
         `INSERT INTO public.audit_logs
           (actor_id, actor_name, actor_role, action, entity_type, entity_id, after_data)
          VALUES ($1, $2, 'ADMIN', 'USER_CREATED', 'USER', $3, $4)`,
-        [id, fullName, String(id), { username, role: "ADMIN", bootstrap: true }],
+        [
+          id,
+          fullName,
+          String(id),
+          { username, role: "ADMIN", bootstrap: true },
+        ],
       );
       await client.query("COMMIT");
-      process.stdout.write(
-        "สร้าง ADMIN คนแรกสำเร็จ\n",
-      );
+      process.stdout.write("สร้าง ADMIN คนแรกสำเร็จ\n");
     } catch (error) {
       await client.query("ROLLBACK");
       // Only display our own errors, never raw database errors with query details.
-      if (error instanceof Error && (error.message.startsWith("มี ADMIN") || error.message.startsWith("กรุณาตรวจ DATABASE_URL")))
+      if (
+        error instanceof Error &&
+        (error.message.startsWith("มี ADMIN") ||
+          error.message.startsWith("กรุณาตรวจ DATABASE_URL"))
+      )
         throw error;
       throw new Error(
         "สร้างบัญชีไม่สำเร็จ ตรวจสอบการเชื่อมต่อ ตาราง users และชื่อผู้ใช้ซ้ำ",

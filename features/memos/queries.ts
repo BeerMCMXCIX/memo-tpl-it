@@ -14,7 +14,7 @@ import {
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/db";
-import { auditLogs, memoDocuments as docs, users } from "@/db/schema";
+import { memoDocuments as docs, users } from "@/db/schema";
 import { requireRole } from "@/features/auth/session";
 import { canViewMemo } from "./permissions";
 
@@ -24,20 +24,6 @@ export async function getMemo(id: string) {
   const [memo] = await db.select().from(docs).where(eq(docs.id, id)).limit(1);
   if (!memo || !canViewMemo(actor, memo)) notFound();
   return { actor, memo };
-}
-
-export async function getMemoDetail(id: string) {
-  const data = await getMemo(id);
-  const events = await db
-    .select({
-      action: auditLogs.action,
-      actor: auditLogs.actorName,
-      time: auditLogs.createdAt,
-    })
-    .from(auditLogs)
-    .where(and(eq(auditLogs.entityType, "MEMO"), eq(auditLogs.entityId, id)))
-    .orderBy(desc(auditLogs.createdAt), desc(auditLogs.id));
-  return { ...data, events };
 }
 
 export type Search = Record<string, string | string[] | undefined>;
@@ -57,12 +43,28 @@ export async function listMemos(params: Search) {
   }
   const q = read("q");
   const pattern = `%${q.replace(/[\\%_]/g, "\\$&")}%`;
-  const mine = read("mine") === "1";
-  const creator = mine ? undefined : number("creator", 2147483647);
-  const authorId = mine ? actor.id : creator;
+  // Missing or invalid selections always fall back to the signed-in user.
+  const creator = read("mine") === "1" ? undefined
+    : read("creator") === "all" ? "all" : number("creator", 2147483647);
+  const authorId = creator === "all" ? undefined : creator ?? actor.id;
+  const owner = sql<number>`coalesce(${docs.issuedById}, ${docs.createdById})`;
+
+  // Keep month/year drill-down links from Dashboard and old bookmarked filters.
   const year = number("year", 9999);
   const month = number("month", 12);
   const day = number("day", 31);
+  const legacyDate = year && year > 543 && month && day
+    ? [String(year - 543).padStart(4, "0"), String(month).padStart(2, "0"), String(day).padStart(2, "0")].join("-")
+    : "";
+  function parseDate(value: string) {
+    const parsed = z.iso.date().safeParse(value);
+    return parsed.success && !parsed.data.startsWith("0000-") ? parsed.data : undefined;
+  }
+
+  const from = parseDate(read("date") || legacyDate);
+  const to = parseDate(read("dateTo"));
+  const selectedDate = from && to && to < from ? to : from ?? to;
+  const dateTo = from && to && from !== to ? (to < from ? from : to) : undefined;
   const sort = read("sort") === "asc" ? "asc" : undefined;
   const parsed = z
     .enum(["DRAFT", "ISSUED", "CANCELLED"])
@@ -74,13 +76,17 @@ export async function listMemos(params: Search) {
   const local = sql`(${date} AT TIME ZONE 'Asia/Bangkok')`;
   const base = and(
     isNull(docs.deletedAt),
-    authorId ? eq(docs.createdById, authorId) : undefined,
+    authorId ? eq(owner, authorId) : undefined,
     q
       ? or(ilike(docs.subject, pattern), ilike(docs.documentNumber, pattern))
       : undefined,
-    day ? sql`extract(day from ${local}) = ${day}` : undefined,
-    month ? sql`extract(month from ${local}) = ${month}` : undefined,
-    year ? sql`extract(year from ${local}) = ${year - 543}` : undefined,
+    selectedDate
+      ? sql`${local}::date between ${selectedDate}::date and ${dateTo ?? selectedDate}::date`
+      : and(
+          day ? sql`extract(day from ${local}) = ${day}` : undefined,
+          month ? sql`extract(month from ${local}) = ${month}` : undefined,
+          year ? sql`extract(year from ${local}) = ${year - 543}` : undefined,
+        ),
   );
   const [groups, authors] = await Promise.all([
     db
@@ -91,7 +97,7 @@ export async function listMemos(params: Search) {
     db
       .selectDistinct({ id: users.id, name: users.fullName })
       .from(users)
-      .innerJoin(docs, eq(docs.createdById, users.id))
+      .innerJoin(docs, eq(owner, users.id))
       .where(isNull(docs.deletedAt))
       .orderBy(users.fullName, users.id),
   ]);
@@ -118,13 +124,14 @@ export async function listMemos(params: Search) {
       subject: docs.subject,
       number: docs.documentNumber,
       status: docs.status,
-      author: docs.preparedByName,
+      author: users.fullName,
       issuedAt: docs.issuedAt,
       createdAt: docs.createdAt,
       updatedAt: docs.updatedAt,
       cancelledAt: docs.cancelledAt,
     })
     .from(docs)
+    .innerJoin(users, eq(owner, users.id))
     .where(
       and(
         base,
@@ -141,16 +148,17 @@ export async function listMemos(params: Search) {
 
   const filters = {
     q,
-    day,
-    month,
-    year,
-    creator,
-    mine: mine ? "1" : undefined,
+    date: selectedDate,
+    dateTo,
+    day: selectedDate ? undefined : day,
+    month: selectedDate ? undefined : month,
+    year: selectedDate ? undefined : year,
+    creator: creator === actor.id ? undefined : creator,
     sort,
-  };
+  } as const;
   return {
     rows,
-    authors,
+    authors: authors.filter(({ id }) => id !== actor.id),
     page,
     pages,
     total,

@@ -10,7 +10,7 @@ export default function NotFound() {
         description="เอกสารอาจถูกลบ หรือคุณไม่มีสิทธิ์เปิดรายการนี้"
       >
         <Button asChild>
-          <Link href="/memos">กลับไปที่จัดการเอกสาร</Link>
+          <Link href="/memos">กลับไปหน้าเอกสาร</Link>
         </Button>
       </EmptyState>
     </div>

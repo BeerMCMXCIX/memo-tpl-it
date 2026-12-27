@@ -23,13 +23,17 @@ export function AppHeader({ user }: { user: PublicUser }) {
           aria-label="เส้นทางปัจจุบัน"
           className="flex min-w-0 items-center gap-2 text-sm"
         >
-          <span className="hidden shrink-0 text-muted-foreground lg:inline">
-            {current.group}
-          </span>
-          <ChevronRight
-            aria-hidden="true"
-            className="hidden size-3 shrink-0 text-muted-foreground lg:block"
-          />
+          {current.group !== current.label && (
+            <>
+              <span className="hidden shrink-0 text-muted-foreground lg:inline">
+                {current.group}
+              </span>
+              <ChevronRight
+                aria-hidden="true"
+                className="hidden size-3 shrink-0 text-muted-foreground lg:block"
+              />
+            </>
+          )}
           {detail && (
             <>
               <Link

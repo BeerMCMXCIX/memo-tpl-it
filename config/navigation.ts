@@ -1,7 +1,6 @@
 import {
   LayoutDashboard,
   UsersRound,
-  FilePlus2,
   ContactRound,
   ScrollText,
   Files,
@@ -21,13 +20,7 @@ export function navigationFor(role: UserRole) {
   ];
   if (canManageMemos(role)) {
     items.push(
-      {
-        href: "/memos/new",
-        label: "สร้าง Memo",
-        group: "เอกสาร",
-        icon: FilePlus2,
-      },
-      { href: "/memos", label: "จัดการเอกสาร", group: "เอกสาร", icon: Files },
+      { href: "/memos", label: "เอกสาร", group: "เอกสาร", icon: Files },
       {
         href: "/memos/signers",
         label: "ผู้ลงนาม",
@@ -65,6 +58,7 @@ export function activeItem(
 }
 
 export function detailLabel(pathname: string) {
+  if (pathname === "/memos/new") return "สร้าง Memo";
   if (pathname === "/users/new") return "เพิ่มผู้ใช้";
   if (pathname.startsWith("/users/") && pathname.endsWith("/edit"))
     return "แก้ไขผู้ใช้";

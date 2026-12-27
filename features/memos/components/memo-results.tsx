@@ -46,7 +46,7 @@ export function MemoResults({ rows, status, history }: Results) {
         className={`hidden items-center gap-3 border-b bg-muted/50 px-4 py-3 text-xs font-medium text-muted-foreground lg:grid ${grid}`}
       >
         <span>{draft ? "เรื่อง" : "เลขที่เอกสาร / เรื่อง"}</span>
-        <span>ผู้สร้าง</span>
+        <span>{draft ? "ผู้สร้าง" : status || history ? "ผู้ออกเอกสาร" : "ผู้ออก / ผู้สร้างร่าง"}</span>
         <span>{primary}</span>
         {secondary && (
           <span className={!status ? "text-right" : ""}>{secondary}</span>
@@ -76,7 +76,7 @@ export function MemoResults({ rows, status, history }: Results) {
                 className="col-start-1 row-start-2 truncate text-muted-foreground lg:col-auto lg:row-auto"
                 title={memo.author}
               >
-                <span className="sr-only">ผู้สร้าง </span>
+                <span className="sr-only">{memo.issuedAt ? "ผู้ออกเอกสาร" : "ผู้สร้าง"} </span>
                 {memo.author}
               </p>
               <div className="col-span-2 flex flex-wrap gap-x-4 gap-y-1 lg:contents">

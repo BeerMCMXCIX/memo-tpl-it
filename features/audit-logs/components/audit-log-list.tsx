@@ -3,6 +3,7 @@ import { ResultPagination } from "@/components/ui/result-pagination";
 import { ListFilters } from "@/components/ui/list-filters";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { DateRangePicker } from "@/components/ui/date-range-picker";
 import { Input } from "@/components/ui/input";
 import { statusLabels } from "@/features/memos/types";
 import {
@@ -80,7 +81,8 @@ export async function AuditLogList({
   const query = new URLSearchParams();
   for (const [key, value] of Object.entries(filters))
     if (value) query.set(key, value);
-  const activeCount = query.size - Number(query.has("q"));
+  const activeCount =
+    query.size - Number(query.has("q")) - Number(Boolean(filters.from && filters.to));
   return (
     <div className="space-y-5 text-sm">
       <ListFilters
@@ -142,24 +144,10 @@ export async function AuditLogList({
             ))}
           </select>
         </label>
-        <label className="grid min-w-0 gap-1">
-          ตั้งแต่วันที่
-          <Input
-            type="date"
-            name="from"
-            className="h-9"
-            defaultValue={filters.from}
-          />
-        </label>
-        <label className="grid min-w-0 gap-1">
-          ถึงวันที่
-          <Input
-            type="date"
-            name="to"
-            className="h-9"
-            defaultValue={filters.to}
-          />
-        </label>
+        <DateRangePicker
+          date={filters.from || undefined}
+          dateTo={filters.to || undefined}
+        />
       </ListFilters>
       {message ? (
         <p role="alert" className="text-destructive">

@@ -18,7 +18,7 @@ import { MonthlyChart } from "./monthly-chart";
 const number = new Intl.NumberFormat("th-TH");
 const panel =
   "rounded-xl border bg-card p-4 sm:p-5 text-card-foreground shadow-sm";
-const history = "/memos?scope=history";
+const history = "/memos?scope=history&creator=all";
 
 export async function DashboardContent({
   searchParams,
@@ -52,7 +52,7 @@ export async function DashboardContent({
     {
       label: "ยกเลิกแล้ว",
       total: totals.cancelled,
-      href: "/memos?status=CANCELLED",
+      href: "/memos?status=CANCELLED&creator=all",
       icon: FileX2,
     },
   ];

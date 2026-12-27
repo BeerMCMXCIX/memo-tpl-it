@@ -16,6 +16,8 @@ async function LegacyRedirect({ drafts, searchParams }: Props): Promise<never> {
   for (const key of [
     "q",
     "creator",
+    "date",
+    "dateTo",
     "day",
     "month",
     "year",
@@ -31,7 +33,7 @@ async function LegacyRedirect({ drafts, searchParams }: Props): Promise<never> {
 
 export function LegacyMemoList(props: Props) {
   return (
-    <Suspense fallback={<ListLoading label="กำลังเปิดหน้าจัดการเอกสาร…" />}>
+    <Suspense fallback={<ListLoading label="กำลังเปิดหน้าเอกสาร…" />}>
       <LegacyRedirect {...props} />
     </Suspense>
   );

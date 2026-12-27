@@ -10,20 +10,12 @@ import {
   canCancelMemo,
   canDeleteMemo,
 } from "@/features/memos/permissions";
-import { getMemoDetail } from "@/features/memos/queries";
+import { getMemo } from "@/features/memos/queries";
 import { formatMemoDate } from "@/features/memos/types";
 
 type Props = { params: Promise<{ id: string }> };
-const labels: Record<string, string> = {
-  MEMO_CREATED: "สร้างฉบับร่าง",
-  MEMO_UPDATED: "แก้ไขฉบับร่าง",
-  MEMO_ISSUED: "ออกเอกสาร",
-  MEMO_CANCELLED: "ยกเลิกเอกสาร",
-  MEMO_PRINT_REQUESTED: "ขอพิมพ์เอกสาร",
-};
-
 async function Detail({ params }: Props) {
-  const { actor, memo, events } = await getMemoDetail((await params).id);
+  const { actor, memo } = await getMemo((await params).id);
   const path = `/memos/${memo.id}`;
   const actions: ("issue" | "cancel" | "delete")[] = [];
   if (canIssueMemo(actor, memo)) actions.push("issue");
@@ -32,7 +24,7 @@ async function Detail({ params }: Props) {
   return (
     <section className="mx-auto min-w-0 max-w-7xl space-y-5">
       <Link href="/memos" className="text-sm text-teal-700">
-        ← จัดการเอกสาร
+        ← เอกสาร
       </Link>
       <div className="space-y-2 wrap-anywhere">
         <div className="flex flex-wrap items-center gap-2 text-sm font-medium">
@@ -85,28 +77,6 @@ async function Detail({ params }: Props) {
         className="h-[75svh] w-full rounded-xl border"
         src={`${path}/print?preview=1&revision=${memo.revision}`}
       />
-      <h2 className="font-semibold">ประวัติเอกสาร</h2>
-      <ol className="divide-y rounded-xl border bg-card text-sm shadow-sm">
-        {events.map((event, index) => (
-          <li
-            className="flex flex-wrap justify-between gap-2 p-4 wrap-anywhere"
-            key={index}
-          >
-            <span>
-              {labels[event.action] ?? event.action} · {event.actor}
-            </span>
-            <time
-              className="text-muted-foreground"
-              dateTime={event.time.toISOString()}
-            >
-              {formatMemoDate(event.time)}{" "}
-              {event.time.toLocaleTimeString("th-TH", {
-                timeZone: "Asia/Bangkok",
-              })}
-            </time>
-          </li>
-        ))}
-      </ol>
     </section>
   );
 }

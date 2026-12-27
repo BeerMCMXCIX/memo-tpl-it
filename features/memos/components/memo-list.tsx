@@ -8,28 +8,14 @@ import { CreatorFilter } from "./creator-filter";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { MemoDateRange } from "./memo-date-range";
 import { listMemos, type Search } from "../queries";
-import { statusLabels } from "../types";
+import { formatMemoDate, statusLabels } from "../types";
 
 const path = "/memos";
 const tabs = { all: "ทั้งหมด", ...statusLabels };
 const keys = ["all", "DRAFT", "ISSUED", "CANCELLED"] as const;
 const number = new Intl.NumberFormat("th-TH");
-const monthNames = [
-  "มกราคม",
-  "กุมภาพันธ์",
-  "มีนาคม",
-  "เมษายน",
-  "พฤษภาคม",
-  "มิถุนายน",
-  "กรกฎาคม",
-  "สิงหาคม",
-  "กันยายน",
-  "ตุลาคม",
-  "พฤศจิกายน",
-  "ธันวาคม",
-];
 type Props = { searchParams: Promise<Search> };
 
 function href(query: URLSearchParams) {
@@ -65,7 +51,16 @@ async function Results({ searchParams }: Props) {
   if (status) query.set("status", status);
   if (history) query.set("scope", "history");
   const resetHref = status ? `${path}?status=${status}` : path;
-  const activeCount = base.size - Number(base.has("q")) + Number(history);
+  const period = [
+    filters.day && `วันที่ ${filters.day}`,
+    filters.month && new Intl.DateTimeFormat("th-TH", { month: "long", timeZone: "UTC" })
+      .format(Date.UTC(2000, filters.month - 1, 1)),
+    filters.year && `พ.ศ. ${filters.year}`,
+  ].filter(Boolean);
+  const activeCount = base.size - Number(base.has("q")) + Number(history)
+    - Math.max(0, period.length - 1) - Number(Boolean(filters.dateTo));
+  const ownerLabel = !filters.creator ? "ของฉัน" : filters.creator === "all"
+    ? "ทั้งหมด" : authors.find(({ id }) => id === filters.creator)?.name ?? `#${filters.creator}`;
   const filtered = base.size > 0 || history;
   const selectClass = "h-9 min-w-0 rounded-lg border bg-background px-2";
   const sortField =
@@ -87,7 +82,7 @@ async function Results({ searchParams }: Props) {
     <section className="mx-auto w-full min-w-0 max-w-7xl space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold">จัดการเอกสาร</h1>
+          <h1 className="text-2xl font-semibold">เอกสาร</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             ค้นหาและจัดการบันทึกข้อความภายในแผนก IT
           </p>
@@ -151,47 +146,16 @@ async function Results({ searchParams }: Props) {
         <CreatorFilter
           authors={authors}
           creator={filters.creator}
-          mine={Boolean(filters.mine)}
+          label={status === "DRAFT" ? "ผู้สร้าง" : history || status ? "ผู้ออกเอกสาร" : "ผู้ออกเอกสาร / ผู้สร้างร่าง"}
         />
-        <label className="grid min-w-0 content-start gap-1">
-          วันที่
-          <Input
-            type="number"
-            min={1}
-            max={31}
-            name="day"
-            defaultValue={filters.day}
-            placeholder="ทุกวัน"
-            className="h-9"
-          />
-        </label>
-        <label className="grid min-w-0 content-start gap-1">
-          เดือน
-          <select
-            name="month"
-            defaultValue={filters.month ?? ""}
-            className={selectClass}
-          >
-            <option value="">ทุกเดือน</option>
-            {monthNames.map((name, i) => (
-              <option key={name} value={i + 1}>
-                {name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="grid min-w-0 content-start gap-1">
-          ปี พ.ศ.
-          <Input
-            type="number"
-            name="year"
-            min={544}
-            max={9999}
-            defaultValue={filters.year}
-            placeholder="ทุกปี"
-            className="h-9"
-          />
-        </label>
+        <MemoDateRange
+          date={filters.date}
+          dateTo={filters.dateTo}
+          year={filters.year}
+          month={filters.month}
+          day={filters.day}
+          period={period.join(" ")}
+        />
         <label className="grid min-w-0 content-start gap-1">
           เรียงตาม{sortField}
           <select
@@ -217,7 +181,9 @@ async function Results({ searchParams }: Props) {
         )}
       </ListFilters>
       <p role="status" className="text-sm text-muted-foreground">
-        พบ {number.format(total)} รายการ · กรองตาม{dateField} เวลาไทย · เรียงตาม
+        {ownerLabel} · พบ {number.format(total)} รายการ
+        {filters.date && ` · ${formatMemoDate(filters.date)}`}
+        {filters.dateTo && ` – ${formatMemoDate(filters.dateTo)}`} · กรองตาม{dateField} เวลาไทย · เรียงตาม
         {sortField} ({filters.sort ? "เก่าสุดก่อน" : "ล่าสุดก่อน"})
       </p>
       {rows.length ? (
@@ -239,7 +205,7 @@ async function Results({ searchParams }: Props) {
                 ? "เอกสารที่ยกเลิกจะแสดงที่นี่"
                 : status === "ISSUED"
                   ? "ยืนยันออกเลขจากฉบับร่างเพื่อให้เอกสารแสดงที่นี่"
-                  : "เริ่มจัดทำ Memo แล้วบันทึกเป็นฉบับร่าง"
+                  : "เลือก ทั้งหมด ในตัวกรองเพิ่มเติมเพื่อดูเอกสารของผู้อื่น หรือสร้าง Memo ใหม่"
           }
         >
           <Button asChild variant="outline">

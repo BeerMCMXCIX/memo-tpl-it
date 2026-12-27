@@ -27,15 +27,7 @@ export const FONT_SIZES = [
   "28px",
   "32px",
 ];
-export function formatMemoDate(value: Date | string) {
-  return new Intl.DateTimeFormat("th-TH", {
-    timeZone: "Asia/Bangkok",
-    calendar: "buddhist",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  }).format(new Date(value));
-}
+export { formatThaiDate as formatMemoDate } from "@/lib/thai-date";
 
 export const statusLabels = {
   DRAFT: "ฉบับร่าง",

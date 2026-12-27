@@ -18,14 +18,18 @@ export async function listAuditLogs(params: AuditParams) {
     const value = params[key];
     return typeof value === "string" ? value.trim().slice(0, 200) : "";
   };
+  const validDate = (day: string) =>
+    !day.startsWith("0000-") && z.iso.date().safeParse(day).success;
+  const fromParam = read("from");
+  const toParam = read("to");
   const filters = {
     q: read("q"),
     actor: read("actor"),
     role: read("role"),
     entity: read("entity"),
     action: read("action"),
-    from: read("from"),
-    to: read("to"),
+    from: validDate(fromParam) ? fromParam : "",
+    to: validDate(toParam) ? toParam : "",
   };
   const { q, actor, role, entity, action, from, to } = filters;
   const error = (message: string) => ({
@@ -42,7 +46,7 @@ export async function listAuditLogs(params: AuditParams) {
     (role && role !== "IT" && role !== "ADMIN")
   )
     return error("กรุณาเลือกตัวกรองจากรายการ");
-  if ([from, to].some((day) => day && !z.iso.date().safeParse(day).success))
+  if (from !== fromParam || to !== toParam)
     return error("วันที่ไม่ถูกต้อง");
   if (from && to && from > to)
     return error("วันที่เริ่มต้นต้องไม่เกินวันที่สิ้นสุด");

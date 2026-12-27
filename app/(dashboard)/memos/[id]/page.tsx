@@ -54,11 +54,6 @@ async function Detail({ params }: Props) {
           </Button>
         )}
         <Button asChild variant="outline">
-          <Link href={`${path}/print`} target="_blank" prefetch={false}>
-            พิมพ์ / บันทึก PDF
-          </Link>
-        </Button>
-        <Button asChild variant="outline">
           <Link href={`/memos/new?copy=${memo.id}`}>
             สร้างฉบับใหม่จากเอกสารนี้
           </Link>
@@ -70,6 +65,11 @@ async function Detail({ params }: Props) {
           revision={memo.revision}
           subject={memo.subject}
         />
+        <Button asChild className="ml-auto bg-black text-white hover:bg-neutral-800">
+          <Link href={`${path}/print`} target="_blank" prefetch={false}>
+            พิมพ์ / บันทึก PDF
+          </Link>
+        </Button>
       </div>
       <p className="text-xs text-muted-foreground lg:hidden">
         เลื่อนภายในตัวอย่างเพื่อดูกระดาษ A4 ทั้งหน้า

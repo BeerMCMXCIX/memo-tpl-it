@@ -13,13 +13,13 @@ export function CreatorFilter({
       <select
         name="creator"
         defaultValue={creator ?? "mine"}
-        className="min-w-0 rounded-lg border bg-background px-2"
+        className="min-w-0 rounded-lg border bg-background px-2 has-[option:disabled:checked]:text-muted-foreground [&_option:enabled]:text-foreground"
       >
-        <option value="mine">ของฉัน</option>
+        <option value="mine" disabled className="text-muted-foreground">--ระบุ--</option>
         <option value="all">ทั้งหมด</option>
         {authors.map((author) => (
           <option key={author.id} value={author.id}>
-            {author.name} · #{author.id}
+            {author.name}
           </option>
         ))}
       </select>

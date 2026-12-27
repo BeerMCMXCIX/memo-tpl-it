@@ -13,6 +13,7 @@ type Props = {
   search: string;
   placeholder: string;
   activeCount: number;
+  showApplyButton?: boolean;
   children: ReactNode;
 };
 
@@ -22,6 +23,7 @@ export function ListFilters({
   search,
   placeholder,
   activeCount,
+  showApplyButton = true,
   children,
 }: Props) {
   return (
@@ -80,13 +82,15 @@ export function ListFilters({
         <div className="mt-3 grid min-w-0 gap-3 sm:grid-cols-2 xl:grid-cols-3 [&_input:not([type=checkbox])]:h-10 [&_label]:min-w-0 [&_select]:h-10">
           {children}
         </div>
-        <Button
-          type="submit"
-          className="mt-4 h-10 w-full sm:w-auto"
-          variant="outline"
-        >
-          ใช้ตัวกรอง
-        </Button>
+        {showApplyButton && (
+          <Button
+            type="submit"
+            className="mt-4 h-10 w-full sm:w-auto"
+            variant="outline"
+          >
+            ใช้ตัวกรอง
+          </Button>
+        )}
       </details>
     </Form>
   );

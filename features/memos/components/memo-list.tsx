@@ -53,14 +53,25 @@ async function Results({ searchParams }: Props) {
   const resetHref = status ? `${path}?status=${status}` : path;
   const period = [
     filters.day && `วันที่ ${filters.day}`,
-    filters.month && new Intl.DateTimeFormat("th-TH", { month: "long", timeZone: "UTC" })
-      .format(Date.UTC(2000, filters.month - 1, 1)),
+    filters.month &&
+      new Intl.DateTimeFormat("th-TH", {
+        month: "long",
+        timeZone: "UTC",
+      }).format(Date.UTC(2000, filters.month - 1, 1)),
     filters.year && `พ.ศ. ${filters.year}`,
   ].filter(Boolean);
-  const activeCount = base.size - Number(base.has("q")) + Number(history)
-    - Math.max(0, period.length - 1) - Number(Boolean(filters.dateTo));
-  const ownerLabel = !filters.creator ? "ของฉัน" : filters.creator === "all"
-    ? "ทั้งหมด" : authors.find(({ id }) => id === filters.creator)?.name ?? `#${filters.creator}`;
+  const activeCount =
+    base.size -
+    Number(base.has("q")) +
+    Number(history) -
+    Math.max(0, period.length - 1) -
+    Number(Boolean(filters.dateTo));
+  const ownerLabel = !filters.creator
+    ? ""
+    : filters.creator === "all"
+      ? "ทั้งหมด"
+      : (authors.find(({ id }) => id === filters.creator)?.name ??
+        "ไม่พบชื่อผู้ใช้");
   const filtered = base.size > 0 || history;
   const selectClass = "h-9 min-w-0 rounded-lg border bg-background px-2";
   const sortField =
@@ -138,6 +149,7 @@ async function Results({ searchParams }: Props) {
         key={query.toString()}
         path={path}
         resetHref={resetHref}
+        showApplyButton={false}
         search={filters.q}
         activeCount={activeCount}
         placeholder="ค้นหาเลขที่เอกสารหรือเรื่อง"
@@ -146,7 +158,13 @@ async function Results({ searchParams }: Props) {
         <CreatorFilter
           authors={authors}
           creator={filters.creator}
-          label={status === "DRAFT" ? "ผู้สร้าง" : history || status ? "ผู้ออกเอกสาร" : "ผู้ออกเอกสาร / ผู้สร้างร่าง"}
+          label={
+            status === "DRAFT"
+              ? "ผู้สร้าง"
+              : history || status
+                ? "ผู้ออกเอกสาร"
+                : "ผู้ออกเอกสาร / ฉบับร่าง"
+          }
         />
         <MemoDateRange
           date={filters.date}
@@ -181,9 +199,10 @@ async function Results({ searchParams }: Props) {
         )}
       </ListFilters>
       <p role="status" className="text-sm text-muted-foreground">
-        {ownerLabel} · พบ {number.format(total)} รายการ
+        {ownerLabel && `${ownerLabel} · `}พบ {number.format(total)} รายการ
         {filters.date && ` · ${formatMemoDate(filters.date)}`}
-        {filters.dateTo && ` – ${formatMemoDate(filters.dateTo)}`} · กรองตาม{dateField} เวลาไทย · เรียงตาม
+        {filters.dateTo && ` – ${formatMemoDate(filters.dateTo)}`} · กรองตาม
+        {dateField} เวลาไทย · เรียงตาม
         {sortField} ({filters.sort ? "เก่าสุดก่อน" : "ล่าสุดก่อน"})
       </p>
       {rows.length ? (

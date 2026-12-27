@@ -21,7 +21,7 @@ type Props = {
   self: boolean;
 };
 
-function PasswordField({
+export function PasswordField({
   name,
   label,
 }: {
@@ -37,8 +37,7 @@ function PasswordField({
     <div className="grid gap-2">
       <label htmlFor={id}>
         {label}
-        {name === "newPassword" &&
-          ` (${passwordRange} ตัวอักษร ห้ามใช้อักษรไทย)`}
+        {name === "newPassword" && ` (${passwordRange} ตัวอักษร)`}
       </label>
       <div className="relative">
         <Input

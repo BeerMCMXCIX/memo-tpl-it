@@ -16,16 +16,11 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import type { z } from "zod";
-import {
-  passwordMin,
-  passwordMax,
-  passwordRange,
-} from "@/lib/password-policy.mjs";
 import { Input } from "@/components/ui/input";
 import type { PublicUser } from "@/db/schema";
 import { saveUser } from "../actions";
 import { userSchema } from "../validation";
-import { PasswordDialog } from "./password-dialog";
+import { PasswordDialog, PasswordField } from "./password-dialog";
 
 type Props = { user?: PublicUser; self?: boolean };
 
@@ -48,11 +43,16 @@ export function UserForm({ user, self = false }: Props) {
       id: user?.id ?? null,
       fullName: form.get("fullName"),
       username: form.get("username"),
-      password: form.get("password") ?? "",
+      password: form.get("newPassword") ?? "",
       role: self ? "ADMIN" : form.get("role"),
       isActive: self || form.has("active"),
     });
     if (!parsed.success) return setError(parsed.error.issues[0].message);
+    if (!user && parsed.data.password !== form.get("confirmPassword")) {
+      setError("รหัสผ่านและรหัสผ่านยืนยันไม่ตรงกัน");
+      element.querySelector<HTMLInputElement>('input[name="confirmPassword"]')?.focus();
+      return;
+    }
     setError("");
     if (
       user &&
@@ -122,17 +122,10 @@ export function UserForm({ user, self = false }: Props) {
             />
           </label>
           {!user && (
-            <label className="grid gap-2">
-              รหัสผ่าน ({passwordRange} ตัวอักษร ห้ามใช้อักษรไทย)
-              <Input
-                name="password"
-                type="password"
-                autoComplete="new-password"
-                required
-                minLength={passwordMin}
-                maxLength={passwordMax}
-              />
-            </label>
+            <>
+              <PasswordField name="newPassword" label="รหัสผ่าน" />
+              <PasswordField name="confirmPassword" label="ยืนยันรหัสผ่าน" />
+            </>
           )}
           <label className="grid gap-2">
             สิทธิ์การใช้งาน

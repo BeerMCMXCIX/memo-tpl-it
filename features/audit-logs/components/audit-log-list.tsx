@@ -5,12 +5,10 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { DateRangePicker } from "@/components/ui/date-range-picker";
 import { Input } from "@/components/ui/input";
-import { statusLabels } from "@/features/memos/types";
 import {
   actionLabels,
   displayActionLabels,
   entityLabels,
-  fieldLabels,
 } from "../constants";
 import { listAuditLogs, type AuditParams } from "../queries";
 
@@ -21,43 +19,7 @@ const dateTime = new Intl.DateTimeFormat("th-TH", {
   timeStyle: "medium",
 });
 
-function display(value: unknown) {
-  if (typeof value === "boolean") return value ? "ใช่" : "ไม่";
-  if (typeof value === "number") return String(value);
-  if (typeof value !== "string") return "—";
-  if (value === "ISSUED" || value === "CANCELLED" || value === "DRAFT")
-    return statusLabels[value];
-  return value;
-}
-
-type Snapshot = Record<string, unknown> | null;
-function Changes({ before, after }: { before: Snapshot; after: Snapshot }) {
-  const entries = Object.entries(fieldLabels).filter(
-    ([key]) =>
-      before?.[key] !== after?.[key] ||
-      (key === "documentNumber" && after?.[key]),
-  );
-  if (!entries.length) return null;
-  return (
-    <dl className="mt-3 divide-y rounded-lg border bg-background px-3">
-      {entries.map(([key, label]) => (
-        <div key={key} className="grid gap-1 py-2 sm:grid-cols-[10rem_1fr]">
-          <dt className="text-muted-foreground">{label}</dt>
-          <dd className="wrap-anywhere">
-            {before && before[key] !== after?.[key] && (
-              <span className="text-muted-foreground">
-                {display(before[key])} →{" "}
-              </span>
-            )}
-            {display(after?.[key])}
-          </dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
-function summary(snapshot: Snapshot) {
+function summary(snapshot: Record<string, unknown> | null) {
   return [
     snapshot?.documentNumber,
     snapshot?.subject,
@@ -75,7 +37,7 @@ export async function AuditLogList({
 }: {
   searchParams: Promise<AuditParams>;
 }) {
-  const { rows, filters, message, page, pages, total } = await listAuditLogs(
+  const { rows, filters, message, page, pages, total, offset } = await listAuditLogs(
     await searchParams,
   );
   const query = new URLSearchParams();
@@ -88,6 +50,7 @@ export async function AuditLogList({
       <ListFilters
         key={query.toString()}
         path="/audit-logs"
+        showApplyButton={false}
         search={filters.q}
         activeCount={activeCount}
         placeholder="ค้นหาเลขเอกสาร เรื่อง ชื่อผู้ใช้ ผู้ลงนาม หรือ ID"
@@ -158,7 +121,7 @@ export async function AuditLogList({
           <p role="status" className="text-muted-foreground">
             {total.toLocaleString("th-TH")} รายการ · เวลาไทย · เรียงจากล่าสุด
           </p>
-          <div className="divide-y rounded-xl border bg-card shadow-sm">
+          <div className="overflow-hidden rounded-xl border bg-card shadow-sm">
             {rows.length === 0 && (
               <EmptyState
                 filtered={query.size > 0}
@@ -178,54 +141,62 @@ export async function AuditLogList({
                 )}
               </EmptyState>
             )}
-            {rows.map((row) => (
-              <details key={String(row.id)} className="open:bg-muted/30">
-                <summary className="cursor-pointer rounded-lg p-4 hover:bg-muted/50 focus-visible:outline-teal-700">
-                  <span className="inline-grid w-[calc(100%-1.5rem)] gap-2 align-middle lg:grid-cols-[11rem_minmax(0,1fr)_12rem]">
-                    <time
-                      dateTime={row.time.toISOString()}
-                      className="text-muted-foreground"
+            {rows.length > 0 && (
+              <table
+                aria-label="ประวัติการดำเนินการ"
+                className="w-full table-fixed text-left max-md:block"
+              >
+                <thead className="border-b bg-muted/50 text-xs text-muted-foreground max-md:sr-only">
+                  <tr>
+                    <th scope="col" className="w-16 px-3 py-3 text-center font-medium">
+                      <span aria-hidden="true">#</span>
+                      <span className="sr-only">ลำดับ</span>
+                    </th>
+                    <th scope="col" className="w-48 px-3 py-3 font-medium">วันที่และเวลา</th>
+                    <th scope="col" className="px-3 py-3 font-medium">เหตุการณ์</th>
+                    <th scope="col" className="w-48 px-3 py-3 font-medium">ผู้ดำเนินการ</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y max-md:block">
+                  {rows.map((row, index) => (
+                    <tr
+                      key={String(row.id)}
+                      className="align-top max-md:grid max-md:grid-cols-[auto_minmax(0,1fr)] max-md:gap-x-3 max-md:gap-y-1 max-md:p-4"
                     >
-                      {dateTime.format(row.time)}
-                    </time>
-                    <span className="min-w-0">
-                      <span
-                        className={
-                          row.action === "USER_LOGIN_FAILED"
-                            ? "font-medium text-red-700"
-                            : "font-medium text-teal-700"
-                        }
-                      >
-                        {displayActionLabels[row.action] ?? row.action}
-                      </span>
-                      <span className="mt-1 block truncate text-muted-foreground">
-                        {summary(row.after) ||
-                          summary(row.before) ||
-                          `${entityLabels[row.entity] ?? row.entity} · ${row.target}`}
-                      </span>
-                    </span>
-                    <span className="wrap-anywhere">
-                      {row.actorName} · {row.role}
-                    </span>
-                  </span>
-                </summary>
-                <div className="px-5 pb-5 wrap-anywhere">
-                  <p>
-                    {entityLabels[row.entity] ?? row.entity} · {row.target}
-                  </p>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    เหตุการณ์ {String(row.id)} · {row.action} · ผู้ดำเนินการ{" "}
-                    {row.actorId}
-                  </p>
-                  {row.reason && (
-                    <p className="mt-3 whitespace-pre-wrap">
-                      เหตุผลการยกเลิก · {row.reason}
-                    </p>
-                  )}
-                  <Changes before={row.before} after={row.after} />
-                </div>
-              </details>
-            ))}
+                      <td className="text-center text-muted-foreground tabular-nums max-md:row-span-3 md:px-3 md:py-4">
+                        <span className="md:hidden">#</span>
+                        {offset + index + 1}
+                      </td>
+                      <td className="text-muted-foreground md:px-3 md:py-4">
+                        <time dateTime={row.time.toISOString()}>
+                          {dateTime.format(row.time)}
+                        </time>
+                      </td>
+                      <td className="min-w-0 md:px-3 md:py-4">
+                        <span
+                          className={
+                            row.action === "USER_LOGIN_FAILED"
+                              ? "font-medium text-red-700"
+                              : "font-medium text-teal-700"
+                          }
+                        >
+                          {displayActionLabels[row.action] ?? "เหตุการณ์อื่น"}
+                        </span>
+                        <span className="mt-1 block truncate text-muted-foreground">
+                          {summary(row.after) ||
+                            summary(row.before) ||
+                            entityLabels[row.entity] ||
+                            "—"}
+                        </span>
+                      </td>
+                      <td className="wrap-anywhere md:px-3 md:py-4">
+                        {row.actorName} · {row.role}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
           </div>
           <ResultPagination
             path="/audit-logs"

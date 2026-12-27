@@ -36,6 +36,7 @@ export async function listAuditLogs(params: AuditParams) {
     message,
     filters,
     rows: [],
+    offset: 0,
     page: 1,
     pages: 1,
     total: 0,
@@ -115,6 +116,7 @@ export async function listAuditLogs(params: AuditParams) {
     pages,
     Math.max(1, Math.floor(Number(read("page"))) || 1),
   );
+  const offset = (page - 1) * size;
   const rows = await db
     .select({
       id: logs.id,
@@ -133,6 +135,6 @@ export async function listAuditLogs(params: AuditParams) {
     .where(where)
     .orderBy(desc(logs.createdAt), desc(logs.id))
     .limit(size)
-    .offset((page - 1) * size);
-  return { rows, total, page, pages, filters, message: "" };
+    .offset(offset);
+  return { rows, total, offset, page, pages, filters, message: "" };
 }

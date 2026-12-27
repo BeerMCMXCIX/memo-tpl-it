@@ -32,7 +32,13 @@ export async function listAuditLogs(params: AuditParams) {
     to: validDate(toParam) ? toParam : "",
   };
   const { q, actor, role, entity, action, from, to } = filters;
+  const actors = await db
+    .select({ id: users.id, name: users.fullName, username: users.username })
+    .from(users)
+    .orderBy(users.fullName, users.username);
+  const actorId = actors.find(({ id }) => String(id) === actor)?.id;
   const error = (message: string) => ({
+    actors,
     message,
     filters,
     rows: [],
@@ -67,12 +73,12 @@ export async function listAuditLogs(params: AuditParams) {
     entity ? eq(logs.entityType, entity) : undefined,
     action ? eq(logs.action, action) : undefined,
     role === "ADMIN" || role === "IT" ? eq(logs.actorRole, role) : undefined,
-    actor
-      ? or(
-          ilike(logs.actorName, contains(actor)),
-          sql`${logs.actorId}::text = ${actor}`,
-        )
-      : undefined,
+    // Keep existing links that used a free-text actor name.
+    actorId !== undefined
+      ? eq(logs.actorId, actorId)
+      : actor
+        ? ilike(logs.actorName, contains(actor))
+        : undefined,
     from ? gte(logs.createdAt, new Date(`${from}T00:00:00+07:00`)) : undefined,
     to
       ? lt(
@@ -136,5 +142,5 @@ export async function listAuditLogs(params: AuditParams) {
     .orderBy(desc(logs.createdAt), desc(logs.id))
     .limit(size)
     .offset(offset);
-  return { rows, total, offset, page, pages, filters, message: "" };
+  return { actors, rows, total, offset, page, pages, filters, message: "" };
 }

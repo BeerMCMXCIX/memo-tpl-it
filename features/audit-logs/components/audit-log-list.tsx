@@ -4,7 +4,6 @@ import { ListFilters } from "@/components/ui/list-filters";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { DateRangePicker } from "@/components/ui/date-range-picker";
-import { Input } from "@/components/ui/input";
 import {
   actionLabels,
   displayActionLabels,
@@ -37,9 +36,15 @@ export async function AuditLogList({
 }: {
   searchParams: Promise<AuditParams>;
 }) {
-  const { rows, filters, message, page, pages, total, offset } = await listAuditLogs(
-    await searchParams,
-  );
+  const { actors, rows, filters, message, page, pages, total, offset } =
+    await listAuditLogs(await searchParams);
+  const names = new Set<string>();
+  const duplicates = new Set<string>();
+  for (const { name } of actors) {
+    if (names.has(name)) duplicates.add(name);
+    names.add(name);
+  }
+  const legacyActor = filters.actor && !actors.some(({ id }) => String(id) === filters.actor);
   const query = new URLSearchParams();
   for (const [key, value] of Object.entries(filters))
     if (value) query.set(key, value);
@@ -57,13 +62,17 @@ export async function AuditLogList({
       >
         <label className="grid gap-1">
           ผู้ดำเนินการ
-          <Input
-            name="actor"
-            className="h-9"
-            maxLength={100}
-            placeholder="ชื่อหรือ ID"
-            defaultValue={filters.actor}
-          />
+          <select className={selectClass} name="actor" defaultValue={filters.actor}>
+            <option value="">ทั้งหมด</option>
+            {legacyActor && (
+              <option value={filters.actor}>ค้นหาเดิม · {filters.actor}</option>
+            )}
+            {actors.map(({ id, name, username }) => (
+              <option key={id} value={id}>
+                {duplicates.has(name) ? `${name} (${username})` : name}
+              </option>
+            ))}
+          </select>
         </label>
         <label className="grid gap-1">
           สิทธิ์ขณะดำเนินการ

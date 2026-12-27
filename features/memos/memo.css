@@ -390,7 +390,7 @@
   justify-self: end;
   width: 58mm;
   margin-right: 5mm;
-  font-size: 13px;
+  font-size: 12px;
   text-align: center;
   overflow-wrap: anywhere;
 }
@@ -403,14 +403,80 @@
   margin-bottom: 2mm;
 }
 .memo-signature {
-  border: 1px solid black;
-  padding: 8px;
-  font-size: 11px;
+  display: grid;
+  grid-row: span 4;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr auto;
+  min-width: 0;
   min-height: 190px;
-  overflow-wrap: anywhere;
+  padding: 8px;
+  border: 1px solid black;
+  font-size: 12px;
+  line-height: 1.5;
+}
+/* Share the heading, name, position and date tracks across each group of four. */
+@supports (grid-template-rows: subgrid) {
+  .memo-signature {
+    grid-template-rows: subgrid;
+  }
 }
 .memo-signature + .memo-signature {
   border-left: 0;
+}
+.memo-signature-options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  column-gap: 2px;
+  margin-top: 8px;
+}
+.memo-signature-options span {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  white-space: nowrap;
+}
+.memo-signature-options span::before {
+  content: "";
+  width: 0.72em;
+  height: 0.72em;
+  border: 1px solid currentColor;
+}
+.memo-signature-line {
+  height: 26px;
+  border-bottom: 1px dotted currentColor;
+  margin-bottom: 12px;
+}
+.memo-signature-field {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  white-space: nowrap;
+}
+.memo-signature-field::after {
+  content: "";
+  flex: 0 1 9em;
+  border-bottom: 1px dotted currentColor;
+}
+.memo-signature > div:first-child {
+  padding-bottom: 8px;
+}
+.memo-signature-text {
+  align-self: start;
+  min-width: 0;
+  text-align: center;
+  text-wrap: balance;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+.memo-signature-blank {
+  display: inline-block;
+  width: 75%;
+  border-bottom: 1px dotted currentColor;
+}
+.memo-signature-date {
+  align-self: end;
+  margin-top: 16px;
 }
 .memo-page-frame {
   display: none;

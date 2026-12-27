@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { EditorContent, type Editor } from "@tiptap/react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { fitSignatures } from "../fit-signatures";
 import { memoFontClasses } from "../fonts";
 import { placeMemoSignatures, type MemoPageLayout } from "../page-layout";
 import type { MemoSignature } from "../types";
@@ -57,6 +58,7 @@ export function MemoLivePages({
     let scheduled = 0;
     let followCaret = false;
     let disposed = false;
+    let needsFit = true;
 
     function update() {
       scheduled = 0;
@@ -81,7 +83,11 @@ export function MemoLivePages({
       columns!.style.left = `${frame.getBoundingClientRect().left - origin.left + 13}px`;
       columns!.style.top = `${header.getBoundingClientRect().bottom - origin.top + 12}px`;
       columns!.style.setProperty("--memo-flow-height", `${height}px`);
-      measure!.style.width = `${width}px`;
+      // Use the same fractional A4 width as the print measurement in memo.css.
+      if (needsFit) {
+        fitSignatures(measure!);
+        needsFit = false;
+      }
 
       const base = columns!.getBoundingClientRect();
       const last = marker!.getBoundingClientRect();
@@ -182,14 +188,17 @@ export function MemoLivePages({
     editorDom.addEventListener("load", schedule, true);
     header.addEventListener("load", schedule, true);
     watchImages();
-    document.fonts.addEventListener("loadingdone", schedule);
-    void document.fonts.ready.then(() => {
-      if (!disposed) schedule();
-    });
+    function onFontsReady() {
+      if (disposed) return;
+      needsFit = true;
+      schedule();
+    }
+    document.fonts.addEventListener("loadingdone", onFontsReady);
+    void document.fonts.ready.then(onFontsReady);
     return () => {
       disposed = true;
       cancelAnimationFrame(scheduled);
-      document.fonts.removeEventListener("loadingdone", schedule);
+      document.fonts.removeEventListener("loadingdone", onFontsReady);
       observer.disconnect();
       editor.off("update", watchImages);
       editor.off("selectionUpdate", onEdit);
@@ -197,7 +206,7 @@ export function MemoLivePages({
       editorDom.removeEventListener("load", schedule, true);
       header.removeEventListener("load", schedule, true);
     };
-  }, [editor, subject, recipient, preparedByName, signatures]);
+  }, [editor, modern, subject, recipient, preparedByName, signatures]);
 
   function goToPage(page: number) {
     const target = Math.max(1, Math.min(page, pageCount.current));

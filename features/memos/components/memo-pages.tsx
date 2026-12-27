@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from "react";
 
+import { fitSignatures } from "../fit-signatures";
 import { memoFontClasses } from "../fonts";
 import { placeMemoSignatures, type MemoPageLayout } from "../page-layout";
 
@@ -99,6 +100,7 @@ export function MemoPages({
           lastColumn -= 1;
           usedHeight = height;
         }
+        fitSignatures(element!);
         const rows = Array.from(
           element!.querySelectorAll<HTMLElement>(
             ".memo-signature-measure > section",

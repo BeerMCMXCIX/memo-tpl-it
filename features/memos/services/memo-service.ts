@@ -48,7 +48,7 @@ function summary(row: MemoDocument) {
   };
 }
 
-export async function saveDraft(
+export async function saveDocument(
   tx: Transaction,
   actor: PublicUser,
   input: MemoFormData,
@@ -58,6 +58,9 @@ export async function saveDraft(
   const before = revision ? await lockDocument(tx, id) : null;
   if (before && !canEditMemo(actor, before)) throw new MemoError(denied);
   if (before && before.revision !== revision) throw new MemoError(conflict);
+  const correcting = before?.status === "ISSUED";
+  if (correcting && !hasMemoBody(content))
+    throw new MemoError("เอกสารที่ออกเลขแล้วต้องมีเนื้อหา");
 
   const ids = [
     ...new Set(
@@ -119,7 +122,7 @@ export async function saveDraft(
       .insert(links)
       .values(ids.map((imageId) => ({ memoId: id, imageId })));
   await recordAudit(tx, actor, {
-    action: before ? "MEMO_UPDATED" : "MEMO_CREATED",
+    action: correcting ? "MEMO_CORRECTED" : before ? "MEMO_UPDATED" : "MEMO_CREATED",
     entityType: "MEMO",
     entityId: id,
     beforeData: before ? summary(before) : null,

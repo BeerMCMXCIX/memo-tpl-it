@@ -6,7 +6,7 @@ import "./draft-preview.css";
 import { Dialog } from "radix-ui";
 import { toast } from "sonner";
 import { saveMemo } from "../actions";
-import type { MemoFormData } from "../types";
+import type { MemoFormInitial } from "../types";
 import { Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -35,7 +35,7 @@ type Draft = {
 type Props = {
   signers: MemoSigner[];
   preparedByName: string;
-  initial?: MemoFormData;
+  initial?: MemoFormInitial;
   onFinished?: () => void;
 };
 
@@ -46,6 +46,7 @@ export function MemoForm({
   initial,
 }: Props) {
   const router = useRouter();
+  const issuance = initial?.issuance;
   const id = useRef(initial?.id ?? "");
   const [data, setData] = useState<Draft>(() =>
     initial
@@ -113,11 +114,11 @@ export function MemoForm({
         }
         setDirty(false);
         onFinished?.();
-        toast.success("บันทึกฉบับร่างแล้ว");
+        toast.success(issuance ? "บันทึกการแก้ไขโดยใช้เลขเดิมแล้ว" : "บันทึกฉบับร่างแล้ว");
         router.replace(`/memos/${result.id}`);
       } catch {
         setError(
-          "ไม่สามารถยืนยันการบันทึกได้ กรุณาตรวจรายการฉบับร่างก่อนลองอีกครั้ง",
+          "ไม่สามารถยืนยันการบันทึกได้ กรุณาตรวจรายการเอกสารก่อนลองอีกครั้ง",
         );
       }
     });
@@ -139,7 +140,7 @@ export function MemoForm({
           initial?.id,
         );
         if ("error" in result) setError(result.error);
-        else setPreview(result.memo);
+        else setPreview({ ...result.memo, ...issuance });
       } catch {
         setError(
           "เตรียมตัวอย่างไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
@@ -188,11 +189,13 @@ export function MemoForm({
             />
           </label>
           <p className="text-sm text-muted-foreground sm:col-span-2">
-            กดบันทึกร่างเพื่อตรวจทานก่อนออกเลขเอกสาร
-            ระบบจะกำหนดเลขและวันที่เมื่อยืนยันออกเอกสาร
+            {issuance
+              ? `บันทึกทับเอกสาร ${issuance.documentNumber} โดยคงเลขและวันที่ออกเดิม บันทึกแล้วพิมพ์ใหม่ได้จากหน้ารายละเอียด`
+              : "กดบันทึกร่างเพื่อตรวจทานก่อนออกเลขเอกสาร ระบบจะกำหนดเลขและวันที่เมื่อยืนยันออกเอกสาร"}
           </p>
         </fieldset>
         <MemoEditor
+          issuance={issuance}
           content={data.content}
           subject={data.subject}
           recipient={data.recipient}
@@ -219,7 +222,7 @@ export function MemoForm({
             disabled={pending || uploading}
             className="bg-teal-700 text-white hover:bg-teal-800"
           >
-            {pending ? "กำลังดำเนินการ…" : "บันทึกร่าง"}
+            {pending ? "กำลังดำเนินการ…" : issuance ? "บันทึกการแก้ไข" : "บันทึกร่าง"}
           </Button>
           <Button
             type="button"
@@ -227,7 +230,7 @@ export function MemoForm({
             onClick={openPreview}
             disabled={pending || uploading}
           >
-            <Printer /> ดูตัวอย่างและพิมพ์
+            <Printer /> {issuance ? "ดูตัวอย่างก่อนบันทึก" : "ดูตัวอย่างและพิมพ์"}
           </Button>
           <CancelMemoDialog
             dirty={dirty || Boolean(initial && !initial.revision)}
@@ -256,19 +259,26 @@ export function MemoForm({
         <Dialog.Portal>
           <Dialog.Content
             aria-describedby={undefined}
+            data-issued-preview={issuance ? "true" : undefined}
             className="memo-draft-preview fixed inset-0 z-50 overflow-auto bg-slate-100 outline-none print:static print:overflow-visible print:bg-white"
           >
             <div className="sticky top-0 z-10 mb-4 border-b bg-background print:hidden">
               <div className="mx-auto flex max-w-[210mm] flex-wrap items-center justify-between gap-3 px-4 py-3">
                 <Dialog.Title className="sr-only">
-                  ตัวอย่างฉบับร่าง A4
+                  ตัวอย่างเอกสาร A4
                 </Dialog.Title>
                 <Dialog.Close asChild>
                   <Button type="button" variant="outline">
                     กลับไปแก้ไข
                   </Button>
                 </Dialog.Close>
-                <MemoPrintButton />
+                {issuance ? (
+                  <span className="text-sm text-muted-foreground">
+                    บันทึกการแก้ไขก่อนพิมพ์จากหน้ารายละเอียด
+                  </span>
+                ) : (
+                  <MemoPrintButton />
+                )}
               </div>
             </div>
             {preview && <MemoDocument memo={preview} />}

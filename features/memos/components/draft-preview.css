@@ -1,5 +1,11 @@
 /* Radix locks body scrolling while the preview is open. Keep A4 sheets in normal print flow. */
 @media print {
+  .memo-draft-preview[data-issued-preview="true"] .memo-pages {
+    display: none;
+  }
+  .memo-draft-preview[data-issued-preview="true"]::before {
+    content: "กรุณาบันทึกการแก้ไขแล้วพิมพ์จากหน้ารายละเอียดเอกสาร";
+  }
   body:has(.memo-draft-preview) {
     display: block !important;
     overflow: visible !important;

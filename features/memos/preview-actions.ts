@@ -37,7 +37,7 @@ export async function prepareDraftPreview(
   let preparedByName = actor.fullName;
   if (draftId) {
     const { memo } = await getMemo(draftId);
-    if (!canEditMemo(actor, memo)) return { error: "ไม่สามารถแก้ไขร่างนี้ได้" };
+    if (!canEditMemo(actor, memo)) return { error: "ไม่สามารถแก้ไขเอกสารนี้ได้" };
     preparedByName = memo.preparedByName;
   }
   const parsed = previewSchema.safeParse(input);

@@ -1,5 +1,7 @@
 "use client";
 
+import type { MemoIssuance } from "../types";
+
 import { useRef } from "react";
 import { useEditor, type JSONContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
@@ -73,6 +75,7 @@ export function MemoEditor({
   subject,
   recipient,
   preparedByName,
+  issuance,
   signatures,
 }: {
   content: JSONContent;
@@ -82,6 +85,7 @@ export function MemoEditor({
   subject: string;
   recipient: string;
   preparedByName: string;
+  issuance?: MemoIssuance;
   signatures: MemoSignature[];
 }) {
   const input = useRef<HTMLInputElement>(null);
@@ -217,6 +221,7 @@ export function MemoEditor({
         subject={subject}
         recipient={recipient}
         preparedByName={preparedByName}
+        issuance={issuance}
         signatures={signatures}
         disabled={disabled || isUploading}
       />

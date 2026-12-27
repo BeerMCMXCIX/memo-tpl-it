@@ -48,7 +48,9 @@ async function Detail({ params }: Props) {
       <div className="flex flex-wrap gap-2 [&>a]:min-h-10 [&>button]:min-h-10 max-sm:[&>*]:grow">
         {canEditMemo(actor, memo) && (
           <Button asChild variant="outline">
-            <Link href={`${path}/edit`}>แก้ไขร่าง</Link>
+            <Link href={`${path}/edit`}>
+              {memo.status === "ISSUED" ? "แก้ไขเอกสาร" : "แก้ไขร่าง"}
+            </Link>
           </Button>
         )}
         <Button asChild variant="outline">

@@ -14,7 +14,7 @@ import { currentTokenHash, sessionUser } from "@/features/auth/session";
 import { canManageMemos, canPrintMemo } from "./permissions";
 import { cleanupExpiredUploads } from "./image-cleanup";
 import { memoFormSchema } from "./validation";
-import { changeDocument, MemoError, saveDraft } from "./services/memo-service";
+import { changeDocument, MemoError, saveDocument } from "./services/memo-service";
 
 const reference = z.object({ id: z.uuid(), revision: z.int32().positive() });
 const transition = z.discriminatedUnion("action", [
@@ -53,6 +53,7 @@ async function mutate(event: string, write: Write): Promise<Result> {
       "/memos/history",
       `/memos/${saved.id}`,
       `/memos/${saved.id}/print`,
+      `/memos/${saved.id}/edit`,
     ])
       revalidatePath(path);
     revalidatePath("/dashboard");
@@ -73,7 +74,7 @@ async function mutate(event: string, write: Write): Promise<Result> {
 export async function saveMemo(input: unknown): Promise<Result> {
   const parsed = memoFormSchema.safeParse(input);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
-  return mutate("memo.save", (tx, actor) => saveDraft(tx, actor, parsed.data));
+  return mutate("memo.save", (tx, actor) => saveDocument(tx, actor, parsed.data));
 }
 
 export async function changeMemo(input: unknown): Promise<Result> {

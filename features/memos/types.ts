@@ -15,6 +15,8 @@ export type MemoFormData = {
   content: MemoContent;
   signatures: MemoSignature[];
 };
+export type MemoIssuance = { documentNumber: string; issuedAt: Date };
+export type MemoFormInitial = MemoFormData & { issuance?: MemoIssuance };
 export const MEMO_PURPOSE = "โปรดพิจารณาอนุมัติ";
 export const MEMO_FROM = "IT";
 export const FONT_SIZES = [

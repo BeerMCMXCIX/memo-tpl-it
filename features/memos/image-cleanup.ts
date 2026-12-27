@@ -11,7 +11,7 @@ const BATCH_SIZE = 50;
 const pending = "deleting/";
 
 // First commit a durable marker. The same access predicate is used by reads,
-// preview and saveDraft (FOR SHARE), preventing new links once marked.
+// preview and saveDocument (FOR SHARE), preventing new links once marked.
 async function markUnused(userId?: number, removedIds: number[] = []) {
   return db.transaction(async (tx) => {
     const expired = and(

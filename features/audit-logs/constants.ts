@@ -7,6 +7,7 @@ export const actionLabels: Record<string, string> = {
   PASSWORD_RESET: "รีเซ็ตรหัสผ่าน",
   MEMO_CREATED: "สร้างฉบับร่าง",
   MEMO_UPDATED: "แก้ไขฉบับร่าง",
+  MEMO_CORRECTED: "แก้ไขหลังออกเอกสาร",
   MEMO_ISSUED: "ออกเอกสาร",
   MEMO_CANCELLED: "ยกเลิกเอกสาร",
   MEMO_DELETED: "ลบเอกสาร",

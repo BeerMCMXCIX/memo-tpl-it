@@ -7,19 +7,24 @@ import { listMemoSigners } from "@/features/memos/signer-queries";
 
 type Props = { params: Promise<{ id: string }> };
 
-async function EditDraft({ params }: Props) {
+async function EditMemo({ params }: Props) {
   const { actor, memo } = await getMemo((await params).id);
   if (!canEditMemo(actor, memo)) redirect(`/memos/${memo.id}`);
   const { id, revision, subject, recipient, signatures, content } = memo;
   const signers = await listMemoSigners();
+  const issuance = memo.status === "ISSUED" && memo.documentNumber && memo.issuedAt
+    ? { documentNumber: memo.documentNumber, issuedAt: memo.issuedAt }
+    : undefined;
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">แก้ไขฉบับร่าง</h1>
+      <h1 className="text-2xl font-semibold">
+        {issuance ? "แก้ไขเอกสารที่ออกเลขแล้ว" : "แก้ไขฉบับร่าง"}
+      </h1>
       <NewMemoForm
         key={`${id}-${revision}`}
         signers={signers}
         preparedByName={memo.preparedByName}
-        initial={{ id, revision, subject, recipient, signatures, content }}
+        initial={{ id, revision, subject, recipient, signatures, content, issuance }}
       />
     </div>
   );
@@ -27,8 +32,8 @@ async function EditDraft({ params }: Props) {
 
 export default function EditPage(props: Props) {
   return (
-    <Suspense fallback={<p role="status">กำลังโหลดฉบับร่าง…</p>}>
-      <EditDraft {...props} />
+    <Suspense fallback={<p role="status">กำลังโหลดเอกสาร…</p>}>
+      <EditMemo {...props} />
     </Suspense>
   );
 }

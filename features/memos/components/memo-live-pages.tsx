@@ -1,5 +1,7 @@
 "use client";
 
+import type { MemoIssuance } from "../types";
+
 import { useEffect, useRef, useState } from "react";
 import { EditorContent, type Editor } from "@tiptap/react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -21,6 +23,7 @@ export function MemoLivePages({
   subject,
   recipient,
   preparedByName,
+  issuance,
   signatures,
   disabled,
 }: {
@@ -29,6 +32,7 @@ export function MemoLivePages({
   subject: string;
   recipient: string;
   preparedByName: string;
+  issuance?: MemoIssuance;
   signatures: MemoSignature[];
   disabled: boolean;
 }) {
@@ -206,7 +210,7 @@ export function MemoLivePages({
       editorDom.removeEventListener("load", schedule, true);
       header.removeEventListener("load", schedule, true);
     };
-  }, [editor, modern, subject, recipient, preparedByName, signatures]);
+  }, [editor, modern, subject, recipient, preparedByName, issuance, signatures]);
 
   function goToPage(page: number) {
     const target = Math.max(1, Math.min(page, pageCount.current));
@@ -336,8 +340,8 @@ export function MemoLivePages({
                       memo={{
                         subject,
                         recipient,
-                        documentNumber: null,
-                        issuedAt: null,
+                        documentNumber: issuance?.documentNumber ?? null,
+                        issuedAt: issuance?.issuedAt ?? null,
                       }}
                     />
                   </div>

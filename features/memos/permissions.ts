@@ -23,7 +23,10 @@ function canModify(actor: PublicUser, memo: DocumentAccess) {
 }
 
 export function canEditMemo(actor: PublicUser, memo: DocumentAccess) {
-  return memo.status === "DRAFT" && canModify(actor, memo);
+  return (
+    (memo.status === "DRAFT" || memo.status === "ISSUED") &&
+    canModify(actor, memo)
+  );
 }
 
 export function canCancelMemo(actor: PublicUser, memo: DocumentAccess) {
@@ -40,7 +43,9 @@ export function canDeleteMemo(actor: PublicUser, memo: DocumentAccess) {
 
 export const canCreateMemo = canManageMemos;
 export const canManageMemoSigners = canManageMemos;
-export const canIssueMemo = canEditMemo;
+export function canIssueMemo(actor: PublicUser, memo: DocumentAccess) {
+  return memo.status === "DRAFT" && canModify(actor, memo);
+}
 export const canPrintMemo = canViewMemo;
 
 export function canAccessMemoImage(

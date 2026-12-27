@@ -66,7 +66,7 @@ export async function DashboardContent({
           </p>
           <h1 className="mt-2 text-2xl font-semibold">ภาพรวมเอกสาร</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            {formatMemoDate(data.now)} · เวลาไทย
+            {formatMemoDate(data.now)}
           </p>
         </div>
         <Button asChild className="bg-teal-700 text-white hover:bg-teal-800">

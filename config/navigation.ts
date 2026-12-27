@@ -63,7 +63,7 @@ export function detailLabel(pathname: string) {
   if (pathname.startsWith("/users/") && pathname.endsWith("/edit"))
     return "แก้ไขผู้ใช้";
   if (pathname.startsWith("/memos/") && pathname.endsWith("/edit"))
-    return "แก้ไขฉบับร่าง";
+    return "แก้ไขเอกสาร";
   if (/^\/memos\/[a-f0-9-]{36}$/i.test(pathname)) return "รายละเอียดเอกสาร";
   return null;
 }

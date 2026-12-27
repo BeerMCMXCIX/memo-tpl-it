@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useRef, useState } from "react";
 import { MemoForm } from "./memo-form";
-import type { MemoSigner, MemoFormData } from "../types";
+import type { MemoSigner, MemoFormInitial } from "../types";
 
 /**
  * Cache Components เก็บ state ของหน้าไว้หลังเปลี่ยนหน้า
@@ -14,7 +14,7 @@ export function NewMemoForm({
   signers,
   preparedByName,
 }: {
-  initial?: MemoFormData;
+  initial?: MemoFormInitial;
   signers: MemoSigner[];
   preparedByName: string;
 }) {
